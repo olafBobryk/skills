@@ -1,0 +1,11 @@
+{
+  "name": "the writer",
+  "pronouns": ["they", "their"],
+  "modes": [
+    {"name": "work", "for": "Writing to clients and colleagues."}
+  ],
+  "channels": [
+    {"name": "email", "access": "by hand"}
+  ],
+  "sub_channels": []
+}
