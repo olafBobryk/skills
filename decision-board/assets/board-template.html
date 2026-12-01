@@ -1,0 +1,308 @@
+<title>Project Decision Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  Decision board template (decision-board skill).
+  One page per grilling round, one <section class="card"> per question, numbered Q1, Q2... in asking order.
+  Every card has four mandatory parts: annotated screenshots, sources, options table, recommendation.
+  Boxes and pins are positioned in percent of the image (left/top/width/height), so they scale with it.
+  Put a pin at the box's top-left corner (left = box left, top = box top) unless that hides the element.
+  Replace every placeholder; the grey placeholder image is for this template only, never for a board.
+  To stamp a decided card: fill the .decided line and remove its `hidden` attribute.
+  Search codes: every card gets a unique code (<round>-<question>, e.g. R1-Q2) as a visible tag in its card head,
+  with id equal to the code, so Cmd-F on the code lands on the card first. Each part gets a sub-code at its heading:
+  CODE.start (the base's default starting point, if the board has one), CODE.shots, CODE.sources, CODE.options, CODE.rec,
+  plus any extra part (e.g. CODE.compare). Keep codes out of the table of contents, the intro and cross-links,
+  so the first match in the page text is always the card head. Check: document.body.innerText.indexOf(code).
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Inter:wght@400;500;600;700&display=swap');
+/* Layout: one column of question cards on a warm paper ground; each card reads top to bottom:
+   question, pictures with numbered marks, sources, options table, recommendation. */
+:root{
+  --bg:#f6f4ef;
+  --surface:#ffffff;
+  --surface-2:#efece5;
+  --ink:#16171b;
+  --muted:#5d606a;
+  --line:#dcd8cf;
+  --accent:#1d3fbf;
+  --accent-soft:#e3e9fb;
+  --mark:#1d45e0;
+  --mark-ink:#ffffff;
+  --mark-halo:rgba(255,255,255,.9);
+  --rec-bg:#e6f1ea;
+  --rec-line:#2f7a4d;
+  --rec-ink:#1d4d31;
+  --q-bg:#fdf1dc;
+  --q-line:#b9781a;
+  --q-ink:#6b4209;
+  --addr-bg:#e9e6df;
+  --shot-bg:#ffffff;
+  --shadow:0 1px 2px rgba(20,20,30,.06),0 8px 24px rgba(20,20,30,.06);
+  --font-display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111216;
+    --surface:#1a1c21;
+    --surface-2:#22252b;
+    --ink:#ecedf0;
+    --muted:#a4a8b2;
+    --line:#30333b;
+    --accent:#9fb4ff;
+    --accent-soft:#1f2a4d;
+    --mark:#2f5bff;
+    --mark-ink:#ffffff;
+    --mark-halo:rgba(255,255,255,.9);
+    --rec-bg:#16291e;
+    --rec-line:#5fbf86;
+    --rec-ink:#bfe8cf;
+    --q-bg:#2c2312;
+    --q-line:#e0a64a;
+    --q-ink:#f3d8a8;
+    --addr-bg:#24262c;
+    --shot-bg:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111216;
+  --surface:#1a1c21;
+  --surface-2:#22252b;
+  --ink:#ecedf0;
+  --muted:#a4a8b2;
+  --line:#30333b;
+  --accent:#9fb4ff;
+  --accent-soft:#1f2a4d;
+  --mark:#2f5bff;
+  --mark-ink:#ffffff;
+  --mark-halo:rgba(255,255,255,.9);
+  --rec-bg:#16291e;
+  --rec-line:#5fbf86;
+  --rec-ink:#bfe8cf;
+  --q-bg:#2c2312;
+  --q-line:#e0a64a;
+  --q-ink:#f3d8a8;
+  --addr-bg:#24262c;
+  --shot-bg:#ffffff;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font-body)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1000px;margin:0 auto;padding-block:40px 72px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.display{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+header.top{margin-bottom:36px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-size:clamp(34px,7vw,56px);line-height:1.05;margin:0 0 14px}
+.lede{font-size:18px;color:var(--muted);max-width:660px;margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;background:var(--surface)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.how{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--muted)}
+.how b{color:var(--ink);font-weight:600}
+
+/* Card */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:clamp(18px,4vw,40px);margin-top:28px;scroll-margin-top:16px}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 6px}
+.qnum{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2)}
+.pill.scope{border-color:var(--rec-line);color:var(--rec-line);background:transparent}
+.pill.cr{border-color:var(--q-line);color:var(--q-line);background:transparent}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 12px}
+h3{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:34px 0 10px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.plain{font-size:17px;max-width:720px}
+.term{background:var(--surface-2);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--muted);margin:14px 0 0}
+.term b{color:var(--ink);font-weight:600}
+.ask{background:var(--q-bg);border-left:4px solid var(--q-line);border-radius:12px;padding:14px 18px;margin:16px 0 0}
+.ask .lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--q-line);margin-bottom:4px}
+.ask p{margin:0;font-size:17px;font-weight:500;color:var(--ink)}
+
+/* Decided stamp (hidden until the answer is recorded) */
+.decided{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;padding:8px 14px;border:2px solid var(--rec-line);border-radius:10px;color:var(--rec-ink);background:var(--rec-bg);font-weight:600;font-size:15px;width:fit-content;max-width:100%}
+[hidden]{display:none!important}
+/* Search codes */
+.code{display:inline-block;font:600 12px/1.2 var(--font-mono);letter-spacing:0;text-transform:none;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:3px 7px;white-space:nowrap;vertical-align:1px;scroll-margin-top:16px}
+.code-main{font-size:13px;padding:4px 9px}
+h3 .code,h4 .code{margin-right:6px}
+.decided .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--rec-line)}
+
+/* Annotated screenshots */
+figure{margin:22px 0 0;min-width:0}
+.step{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}
+.opt-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.addr{display:flex;align-items:center;gap:8px;background:var(--addr-bg);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:7px 12px;font:500 13px/1.3 var(--font-mono);color:var(--ink);overflow-wrap:anywhere}
+.addr span.k{font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
+.shot{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--shot-bg)}
+.addr + .shot{border-radius:0 0 10px 10px}
+.shot img{width:100%;border-radius:inherit}
+.box{position:absolute;border:3px solid var(--mark);border-radius:8px;box-shadow:0 0 0 2px var(--mark-halo),inset 0 0 0 1px var(--mark-halo);pointer-events:none}
+.pin{position:absolute;transform:translate(-45%,-45%);min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--mark);color:var(--mark-ink);font:700 15px/28px var(--font-body);text-align:center;box-shadow:0 0 0 2px var(--mark-halo),0 2px 6px rgba(0,0,0,.35);z-index:2}
+figcaption{margin-top:12px}
+ol.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.legend li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.5}
+ol.legend .n{width:26px;height:26px;border-radius:999px;background:var(--mark);color:var(--mark-ink);font:700 14px/26px var(--font-body);text-align:center;margin-top:1px}
+.src{font-size:12.5px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.pair{display:grid;gap:24px;grid-template-columns:1fr}
+@media (min-width:760px){.pair{grid-template-columns:1fr 1fr}.pair .legend li{font-size:14px}}
+.narrow{max-width:620px}
+.phone{max-width:340px}
+
+/* Labelled diagram, for decisions with nothing on a store to capture */
+.diagram{display:grid;gap:14px;grid-template-columns:1fr;margin-top:18px}
+@media (min-width:640px){.diagram{grid-template-columns:1fr 1fr}}
+.dg{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);min-width:0}
+.dg h4{margin:0 0 10px;font-size:15px}
+.node{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface);font-size:13.5px;margin-top:8px;position:relative}
+.node.hot{border-color:var(--mark)}
+.node .u{font:500 12px/1.3 var(--font-mono);color:var(--muted);overflow-wrap:anywhere}
+.node .t{font-weight:600}
+.node .n{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:999px;background:var(--mark);color:var(--mark-ink);font:700 12px/22px var(--font-body);text-align:center}
+
+/* Sources */
+.sources{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.sources li{border-left:3px solid var(--line);padding:2px 0 2px 14px;font-size:15px}
+.sources q{display:block;color:var(--ink);quotes:"\201C" "\201D"}
+.sources .cite{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.sources .cite a{color:var(--accent)}
+
+/* Options table */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:10px;border-top:1px solid var(--line)}
+.tbl thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+.tbl td:first-child{font-weight:600;width:22%}
+.tbl tr.recommended td:first-child::after{content:"Recommended";display:block;margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rec-line)}
+@media (max-width:560px){
+  .tbl thead{display:none}
+  .tbl tr{display:block;border-top:1px solid var(--line);padding:10px 0}
+  .tbl td{display:block;border:0;padding:3px 0;width:auto!important}
+  .tbl td[data-label]::before{content:attr(data-label) ": ";font-weight:600;color:var(--accent)}
+}
+
+/* Callouts */
+.callout{border-radius:12px;padding:16px 18px;margin-top:18px;border-left:4px solid}
+.callout h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.callout p:last-child{margin-bottom:0}
+.rec{background:var(--rec-bg);border-color:var(--rec-line)}
+.rec h4{color:var(--rec-line)}
+.insight{background:var(--accent-soft);border-color:var(--accent)}
+.insight h4{color:var(--accent)}
+footer{margin-top:36px;font-size:13px;color:var(--muted)}
+@media (max-width:480px){
+  .pin{min-width:19px;height:19px;font-size:11px;line-height:19px;padding:0 3px}
+  .box{border-width:2px;border-radius:6px}
+  body{font-size:15.5px}
+  .lede{font-size:16.5px}
+  .plain{font-size:16px}
+}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="kicker">Project name · Round 1 decisions</p>
+  <h1 class="display">Round 1: what we need you to decide</h1>
+  <p class="lede">One card per question, in the order we'll ask them in chat. Each card shows the options on real pages, quotes what we already know, says what each option changes, and gives our recommendation. Your answer in chat is the decision; the recommendation is not.</p>
+  <ul class="how">
+    <li><b>Blue numbers</b> point at the part of the page that matters.</li>
+    <li><b>Green</b> is our recommendation.</li>
+    <li><b>Decided</b> stamps appear once you've answered.</li>
+  </ul>
+  <ul class="toc">
+    <li><a href="#q1">Q1 · Short question name</a></li>
+  </ul>
+</header>
+
+<!-- Q1: copy this whole section per question -->
+<section class="card" id="q1">
+  <p class="decided" hidden><span class="lbl">Decided</span> Option A, 16 Nov 2026 · <a href="#">record</a></p>
+  <div class="card-head"><span class="code code-main" id="R1-Q1">R1-Q1</span><span class="qnum">Q1 · Feature 000</span><span class="pill scope">In scope</span></div>
+  <h2 class="display">The decision, as a plain question</h2>
+  <p class="plain">Two or three sentences of context: what part of the store this is, what the shopper sees, and why it needs a choice now.</p>
+  <p class="term"><b>Term</b> means a one-line definition of any jargon used on this card.</p>
+
+  <h3><span class="code" id="R1-Q1.shots">R1-Q1.shots</span> The options, on real pages</h3>
+  <div class="pair">
+    <figure>
+      <p class="step"><span class="opt-tag">A</span>What option A looks like</p>
+      <div class="addr"><span class="k">Page address</span>example.com/page</div>
+      <div class="shot">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='560'%3E%3Crect width='800' height='560' fill='%23e9e6df'/%3E%3Crect x='40' y='40' width='720' height='60' rx='6' fill='%23d6d2c8'/%3E%3Crect x='40' y='140' width='340' height='380' rx='6' fill='%23d6d2c8'/%3E%3Crect x='420' y='140' width='340' height='120' rx='6' fill='%23d6d2c8'/%3E%3Ctext x='400' y='330' font-family='sans-serif' font-size='26' fill='%235d606a' text-anchor='middle'%3EReplace with a real capture%3C/text%3E%3C/svg%3E" width="800" height="560" alt="Placeholder: replace with a real capture of option A" loading="lazy">
+        <div class="box" style="left:5%;top:7.1%;width:90%;height:10.7%"></div><span class="pin" style="left:5%;top:7.1%" aria-hidden="true">1</span>
+        <div class="box" style="left:52.5%;top:25%;width:42.5%;height:21.4%"></div><span class="pin" style="left:52.5%;top:25%" aria-hidden="true">2</span>
+      </div>
+      <figcaption>
+        <ol class="legend">
+          <li><span class="n" aria-hidden="true">1</span><span>What number 1 shows, in plain words, and why it matters for this choice.</span></li>
+          <li><span class="n" aria-hidden="true">2</span><span>What number 2 shows.</span></li>
+        </ol>
+        <p class="src">Source: site name (live / theme trial / demo / reference), page "Page name", captured DD Mon YYYY.</p>
+      </figcaption>
+    </figure>
+    <figure>
+      <p class="step"><span class="opt-tag">B</span>What option B looks like</p>
+      <div class="addr"><span class="k">Page address</span>example.com/other-page</div>
+      <div class="shot">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='560'%3E%3Crect width='800' height='560' fill='%23e9e6df'/%3E%3Crect x='40' y='40' width='720' height='480' rx='6' fill='%23d6d2c8'/%3E%3Ctext x='400' y='290' font-family='sans-serif' font-size='26' fill='%235d606a' text-anchor='middle'%3EReplace with a real capture%3C/text%3E%3C/svg%3E" width="800" height="560" alt="Placeholder: replace with a real capture of option B" loading="lazy">
+        <div class="box" style="left:5%;top:7.1%;width:90%;height:85.7%"></div><span class="pin" style="left:5%;top:7.1%" aria-hidden="true">1</span>
+      </div>
+      <figcaption>
+        <ol class="legend">
+          <li><span class="n" aria-hidden="true">1</span><span>What number 1 shows for option B.</span></li>
+        </ol>
+        <p class="src">Source: site name, page "Page name", captured DD Mon YYYY.</p>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- When there is nothing on a store to capture: an annotated capture of where it lives, or a labelled diagram like this.
+  <div class="diagram" aria-label="Diagram of where the setting lives">
+    <div class="dg"><h4>Today</h4><div class="node hot"><span class="n">1</span><div class="u">path/or/admin/page</div><div class="t">Where it lives now</div></div></div>
+    <div class="dg"><h4>After the change</h4><div class="node"><span class="n">2</span><div class="u">path/or/admin/page</div><div class="t">Where it would live</div></div></div>
+  </div>
+  -->
+
+  <h3><span class="code" id="R1-Q1.sources">R1-Q1.sources</span> Sources and context</h3>
+  <ul class="sources">
+    <li><q>The line from the signed scope that bears on this decision.</q><span class="cite">Signed scope, §N · <a href="#">scope document</a></span></li>
+    <li><q>The client's own words.</q><span class="cite">Client name, DD Mon, WhatsApp · <a href="#">communication log</a></span></li>
+    <li><q>A research finding.</q><span class="cite">Research ID X1 · <a href="#">checklist</a></span></li>
+    <li><q>An earlier decision or open question.</q><span class="cite">Decisions log, DD Mon · <a href="#">decisions</a></span></li>
+  </ul>
+  <p class="term"><b>Scope:</b> in scope (deliverable N), or a change request that needs a written quote.</p>
+
+  <h3><span class="code" id="R1-Q1.options">R1-Q1.options</span> What each option changes</h3>
+  <div class="tbl-wrap">
+  <table class="tbl">
+    <thead><tr><th>Option</th><th>What the shopper gets</th><th>Trade-off</th><th>What it sets off</th></tr></thead>
+    <tbody>
+      <tr class="recommended"><td>A · Option name</td><td data-label="Shopper gets">What changes for the shopper.</td><td data-label="Trade-off">What we give up.</td><td data-label="Sets off">Features affected, asks to the client, access, extra work, cost.</td></tr>
+      <tr><td>B · Option name</td><td data-label="Shopper gets">What changes for the shopper.</td><td data-label="Trade-off">What we give up.</td><td data-label="Sets off">Features affected, asks, access, work, cost.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout rec">
+    <h4><span class="code" id="R1-Q1.rec">R1-Q1.rec</span> Our recommendation</h4>
+    <p><b>Option A.</b> The reason, in one or two sentences. This is a recommendation, not a selection: your answer decides.</p>
+  </div>
+  <div class="ask">
+    <span class="lbl">We'll ask in chat</span>
+    <p>Q1 Short name: the exact question, with the recommended option first.</p>
+  </div>
+</section>
+
+<footer>
+  Captures: where and when each screenshot was taken, and anything hidden or skipped (for example a sticky bar hidden so it does not cover the page). Nothing was added to a cart or submitted.
+</footer>
+</div>
