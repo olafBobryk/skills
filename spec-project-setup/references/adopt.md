@@ -114,7 +114,7 @@ Commit as the selected git policy says, with the message from step 4.
 - Run steps 2 and 3 again: every applied item is in sync.
 - `git diff --stat` against the commit before adoption lists only paths from [What the base owns](#what-the-base-owns).
 - The constitution outside the block is unchanged: remove the block from the old and the new file and compare; they are identical.
-- Restore the lock into a scratch clone with `npx skills@1.9.0 install --frozen-lockfile`; validate both packages with the pinned engine as [orchestration guidance](orchestration-skeleton.md#execution-and-verification) describes.
+- Restore the lock into a scratch clone with `npx skills@1.9.0 install --frozen-lockfile -a claude-code codex` (without `-a`, the CLI also links skills for other agents it detects); validate both packages with the pinned engine as [orchestration guidance](orchestration-skeleton.md#execution-and-verification) describes.
 - Report the proposal, what was applied, what is held and why, and the repo-owned proposals still open, with links to the changed files.
 
 ## Staying in sync
