@@ -1,6 +1,7 @@
 ---
 name: own-voice
-description: Write, edit and send messages in a person's own voice, measured from what they actually send. The person defines modes (who they are writing to), channels and named conversations. Use it to draft or rewrite anything the person will send under their name, to read a conversation before replying, to send a message after their yes on the exact text, and to log what they sent so their patterns stay current. It reads their own rules and the patterns derived from a private registry of their real messages, and lints each draft for drift: emojis they don't use, emoji repeats, length, dashes, AI words. Sets up the private data repo on first use.
+description: >
+  Write, edit and send messages in a person's own voice, measured from what they actually send. The person defines modes (who they are writing to), channels and named conversations. Use it to draft or rewrite anything the person will send under their name, to read a conversation before replying, to send a message after their yes on the exact text, and to log what they sent so their patterns stay current. It reads their own rules and the patterns derived from a private registry of their real messages, and lints each draft for drift: emojis they don't use, emoji repeats, length, dashes, AI words. Sets up the private data repo on first use.
 ---
 
 # Own voice
