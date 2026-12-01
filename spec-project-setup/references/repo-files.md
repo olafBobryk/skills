@@ -12,7 +12,7 @@ The project pins this skill and the skills its workflows call in a committed `sk
 
 ```sh
 export DISABLE_TELEMETRY=1
-npx skills@1.9.0 add olafBobryk/skills@<sha> --skill project-init -a claude-code codex -y
+npx skills@1.9.0 add olafBobryk/skills@<sha> --skill spec-project-setup -a claude-code codex -y
 npx skills@1.9.0 add mattpocock/skills --skill grilling -a claude-code codex -y
 npx skills@1.9.0 add olafBobryk/skills@<sha> --skill decision-board -a claude-code codex -y
 npx skills@1.9.0 add humanlayer/skills@4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329 --skill rpi -a claude-code codex -y
@@ -22,7 +22,7 @@ npx skills@1.9.0 add DietrichGebert/ponytail --skill ponytail-review -a claude-c
 
 | Skill | Called by |
 | --- | --- |
-| `project-init` | this setup; its lock entry is the project's receipt for the base |
+| `spec-project-setup` | this setup; its lock entry is the project's receipt for the base |
 | `grilling` | every material choice ([Grill a decision](../assets/main/README.md#grill-a-decision)) |
 | `decision-board` | opt-in boards ([Review options on a decision board](../assets/main/README.md#review-options-on-a-decision-board)) |
 | `rpi` | optional research and design ([decision recording](../assets/main/decision-records.md#optional-humanlayer-research-and-design)) |

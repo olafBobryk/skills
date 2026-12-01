@@ -1,9 +1,9 @@
 ---
-name: project-init
+name: spec-project-setup
 description: Set up a new project or repository around pinned official GitHub Spec Kit for Claude and Codex, with a layered constitution, thin entry points, a canonical owner workflow and a skills lock that pins the skills those workflows call. Gather context and grill material setup choices. Client and project conversation records apply only when relevant. Use for new project, new repo or Spec Kit setup requests.
 ---
 
-# Project Init
+# Spec Project Setup
 
 Initialize a **new project/repository** around official GitHub Spec Kit. Personal, study, backend, CLI, web and app projects share this core; a client is optional. It is mostly a Spec Kit setup, not a client-intake procedure.
 
@@ -60,7 +60,7 @@ Then write the project's `skills-lock.json` with this skill and the skills its w
 
 ## 4. Constitution, entry points and canonical workflow
 
-- Write `.specify/memory/constitution.md` from the [constitution skeleton](references/constitution-skeleton.md). The base section goes in unchanged between its markers, with `<sha>` set to the `commit` of the `project-init` entry in `skills-lock.json`. Project principles go after the end marker. Use only real dated quotes or explicitly attributed standing decisions there; do not fabricate quotes or mark it ratified before the project owner adopts it.
+- Write `.specify/memory/constitution.md` from the [constitution skeleton](references/constitution-skeleton.md). The base section goes in unchanged between its markers, with `<sha>` set to the `commit` of the `spec-project-setup` entry in `skills-lock.json`. Project principles go after the end marker. Use only real dated quotes or explicitly attributed standing decisions there; do not fabricate quotes or mark it ratified before the project owner adopts it.
 - Write thin `AGENTS.md`, `CLAUDE.md` (exactly `@AGENTS.md`) and README using [repo files](references/repo-files.md). Link only things that exist.
 - Install the project-owned Spec Kit [main workflow package and menu](references/orchestration-skeleton.md). The owner thread follows its README interactively; its matching YAML offers optional manual-stage checkpoints. Keep the upstream workflow intact and do not generate a duplicate `docs/orchestration.md` or claim automatic chat ownership.
 - Create the seven-entry core menu, plus five client entries when applicable. Route ordinary requests through thin AGENTS triggers. Keep canonical instructions, routing and menu links current when an accepted reusable process changes; one-off work stays in task/spec records. Grilling shares its existing skill; decision boards remain opt-in or governed by an explicitly selected project rule. No empty procedure scaffolding or automatic external-action permission is implied.
@@ -69,7 +69,7 @@ Then write the project's `skills-lock.json` with this skill and the skills its w
 
 ## 5. Verify and offer the result
 
-Verify the pinned launcher, both installed integrations, unmodified upstream outputs, constitution/entry-point links and actual ignore behavior. Check that the constitution's base section matches the skeleton between its markers and that the marker commit equals the `project-init` lock entry. Restore the skills lock into a scratch copy with `--frozen-lockfile` before claiming it is reproducible. Validate the installed main package with the pinned engine and exercise its optional checkpoints (pause/reject/failure/resume) in isolation before claiming they work. Verify the seven core/five applicable client menu links, the optional harvest link only where selected, and task routing; a gate-only definition does not prove worker integration or automatic ownership. Do not run a feature-building workflow merely to test project initialization; unverified integration behavior is reported explicitly. Use relevant existing checks; do not install an app/browser test stack just to prove documentation setup.
+Verify the pinned launcher, both installed integrations, unmodified upstream outputs, constitution/entry-point links and actual ignore behavior. Check that the constitution's base section matches the skeleton between its markers and that the marker commit equals the `spec-project-setup` lock entry. Restore the skills lock into a scratch copy with `--frozen-lockfile` before claiming it is reproducible. Validate the installed main package with the pinned engine and exercise its optional checkpoints (pause/reject/failure/resume) in isolation before claiming they work. Verify the seven core/five applicable client menu links, the optional harvest link only where selected, and task routing; a gate-only definition does not prove worker integration or automatic ownership. Do not run a feature-building workflow merely to test project initialization; unverified integration behavior is reported explicitly. Use relevant existing checks; do not install an app/browser test stack just to prove documentation setup.
 
 Commit granular setup changes according to the selected git policy. Offer the concrete result with checks/results, unresolved inputs and the most direct review link: verified live preview if applicable, otherwise PR/artifact or absolute file links. State plainly when no preview is live. Ask the agreed landing question only when its result is ready for review; production remains a separate authorization.
 

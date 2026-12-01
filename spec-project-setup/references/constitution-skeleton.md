@@ -10,19 +10,19 @@ One constitution file holds every layer, because Spec Kit reads only one:
 
 ```text
 # <Project> Constitution
-<!-- base:project-init@<sha> start -->
+<!-- base:spec-project-setup@<sha> start -->
   base section: 11 principles, written by this skill, never edited in place
-<!-- base:project-init@<sha> end -->
+<!-- base:spec-project-setup@<sha> end -->
 ## <Template> principles     only when the project is made from a template
 ## <Project> principles      the project's own rules
 ## Governance
 ```
 
-- **Markers.** `<sha>` is the full commit of this skill's repository that the setup used: the `commit` of the `project-init` entry in the project's `skills-lock.json`. Both markers carry the same value.
+- **Markers.** `<sha>` is the full commit of this skill's repository that the setup used: the `commit` of the `spec-project-setup` entry in the project's `skills-lock.json`. Both markers carry the same value.
 - **The base section is copied, not adapted.** Write the text between the markers exactly as below, with nothing added, removed or reworded. A principle that does not fit the project is a harvest candidate for the base, not a local edit.
 - **Repos add their own sections after the end marker.** A template adds its section; a project made from that template keeps the template's section and adds its own product section below it. Each layer may narrow a base principle; none may contradict it.
 - **Drift check.** A repo that checks its general layer compares only the text between the markers with what the pinned commit's skeleton writes. Everything after the end marker belongs to the repo and is never compared.
-- **Updating the base.** Bump the `project-init` pin, replace the marked block with the new commit's text and markers, review the diff and record the change in the project's version and Sync Impact Report as the constitution command expects.
+- **Updating the base.** Bump the `spec-project-setup` pin, replace the marked block with the new commit's text and markers, review the diff and record the change in the project's version and Sync Impact Report as the constitution command expects.
 
 Use the pinned release's constitution command/governance expectations without editing upstream templates.
 
@@ -33,7 +33,7 @@ Use the pinned release's constitution command/governance expectations without ed
 
 These principles govern work in this project. The project entry point links the canonical workflow and relevant project context.
 
-<!-- base:project-init@<sha> start -->
+<!-- base:spec-project-setup@<sha> start -->
 ## Core Principles
 
 ### I. Decisions are explicit and traceable
@@ -79,7 +79,7 @@ Development artifacts (specs, plans, decisions, procedures, code comments and co
 ### XI. `main` stays releasable; unfinished work stays off in production
 
 Every change that reaches `main` leaves it in a state that could be released. Work that is not ready stays off `main` or stays unreachable in production until it is deliberately turned on. A release never waits on unrelated unfinished work.
-<!-- base:project-init@<sha> end -->
+<!-- base:spec-project-setup@<sha> end -->
 
 ## <Project> Principles
 

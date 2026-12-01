@@ -40,7 +40,7 @@ Every candidate goes to exactly one layer. Propose the route with its reason; th
 | **Child only** | The downstream project itself | It is a product value, client fact, brand, provider or topology, or only one project has shown it works. |
 
 - A base route changes a public repository. Write the candidate without the downstream project's names, values or private material, and treat publishing as its own approval.
-- A base change reaches projects only when each bumps its `project-init` pin and re-runs setup or adoption. Name that follow-up; do not edit the marked base section in a downstream constitution instead.
+- A base change reaches projects only when each bumps its `spec-project-setup` pin and re-runs setup or adoption. Name that follow-up; do not edit the marked base section in a downstream constitution instead.
 - One candidate can split: a general rule routed to the base, its stack-specific form to the template and its values left with the child. Keep the parts separately selectable.
 - When the route is unclear, the narrower layer wins until more evidence exists.
 
