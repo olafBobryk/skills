@@ -32,7 +32,7 @@ npx skills@1.9.0 add DietrichGebert/ponytail --skill ponytail-review -a claude-c
 - `<sha>` is the full commit of this skill's repository that the setup is using. When the running copy came from a lock, use that lock's `commit`; otherwise resolve it with `gh api repos/olafBobryk/skills/commits/main --jq .sha` and confirm it contains this skill.
 - `rpi` stays pinned to the commit the decision-recording adaptations were reviewed against. The others record the commit they resolved to at setup; the lock, not the command, is the pin.
 - `-a claude-code codex` writes each skill once to `.agents/skills/` and links it from `.claude/skills/`. `DISABLE_TELEMETRY=1` keeps installs out of public usage counts.
-- Commit `skills-lock.json`, `.agents/skills/` and `.claude/skills/` with the setup. Any clone restores the same commits with `npx skills@1.9.0 install --frozen-lockfile`, which fails instead of changing the lock.
+- Commit `skills-lock.json`, `.agents/skills/` and `.claude/skills/` with the setup. Any clone restores the same commits with `npx skills@1.9.0 install --frozen-lockfile -a claude-code codex`, which fails instead of changing the lock.
 - A skill the project owner already has globally under the same name keeps working; the project copy is what the lock reproduces for everyone else.
 
 ## .gitignore — before staging

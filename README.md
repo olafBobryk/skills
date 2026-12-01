@@ -16,7 +16,7 @@ npx skills add olafBobryk/skills --skill spec-project-setup
 ```
 
 Commit the `skills-lock.json` it writes. Anyone who clones the project can
-restore the same version with `npx skills install --frozen-lockfile`.
+restore the same version with `npx skills install --frozen-lockfile -a claude-code codex`.
 
 ## Coming later
 

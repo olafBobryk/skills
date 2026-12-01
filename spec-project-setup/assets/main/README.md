@@ -92,4 +92,4 @@ The supplied YAML contains gates only: it records attestations that the owner pe
 
 Each gate has a separate empty-default verdict input. An unanswered gate pauses outside a terminal. Supply a verdict only for the reached stage after the required work and actual user choices; never preapprove future gates. Reject aborts. Saved runs keep their original definition, so source edits do not update an existing run. A completed checkpoint run is not independent proof that the work happened.
 
-The skills this procedure calls are pinned in the project's `skills-lock.json`; restore them with `npx skills@1.9.0 install --frozen-lockfile`. If a referenced skill is still unavailable, report the specific gap and resolve its canonical source; do not claim it ran, invent a replacement system or install unrelated tools silently.
+The skills this procedure calls are pinned in the project's `skills-lock.json`; restore them with `npx skills@1.9.0 install --frozen-lockfile -a claude-code codex`. If a referenced skill is still unavailable, report the specific gap and resolve its canonical source; do not claim it ran, invent a replacement system or install unrelated tools silently.
