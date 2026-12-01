@@ -40,6 +40,8 @@ Return: changed paths, checks and outcomes, limitations, unresolved choices.
 
 Workers stop at material gaps and return them to the owner. Delegation does not authorize a push, merge, publication or message.
 
+When workers will build the tasks, follow [Build in batches](../build/README.md). It owns batches with one integration branch and one pull request each, the planner checkpoint before code, the stop conditions, debt checks on every return and the host division.
+
 ## 5. Implement and verify
 
 Implement the selected tasks through native Spec Kit procedures. For long or multi-part work, load the pinned `unlazy` skill and write its acceptance gates before execution, so completion is checked against them rather than a done report. Review worker diffs and evidence; a successful worker exit is not verification. Run relevant checks on the combined result, not only each worker's slice. Use an independent read-only review where warranted, through the pinned `ponytail-review` skill or the harness's own code review; give the reviewer the requirements and artifacts without the implementer's verdict. Follow [Verify work](#verify-work).

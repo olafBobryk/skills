@@ -6,7 +6,7 @@ installs with the [skills CLI](https://skills.sh).
 | Skill | What it does |
 | --- | --- |
 | [decision-board](decision-board/SKILL.md) | Puts every decision you ask the user to make on a board: one card per question, with annotated screenshots of each option, sources, what each option changes and a marked recommendation. |
-| [spec-project-setup](spec-project-setup/SKILL.md) | Sets up a new repository for spec-driven work: pinned GitHub Spec Kit for Claude and Codex, a constitution whose base section it owns, a main workflow, thin entry points and a skills lock for the skills those workflows call. |
+| [spec-project-setup](spec-project-setup/SKILL.md) | Sets up a new repository for spec-driven work, or adopts an existing one: pinned GitHub Spec Kit for Claude and Codex, a constitution whose base section it owns, a main workflow, a build-in-batches workflow with debt checks, thin entry points and a skills lock for the skills those workflows call. Adoption rewrites only the files and sections the base owns and proposes the rest. |
 
 ## Install
 

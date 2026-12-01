@@ -22,7 +22,7 @@ One constitution file holds every layer, because Spec Kit reads only one:
 - **The base section is copied, not adapted.** Write the text between the markers exactly as below, with nothing added, removed or reworded. A principle that does not fit the project is a harvest candidate for the base, not a local edit.
 - **Repos add their own sections after the end marker.** A template adds its section; a project made from that template keeps the template's section and adds its own product section below it. Each layer may narrow a base principle; none may contradict it.
 - **Drift check.** A repo that checks its general layer compares only the text between the markers with what the pinned commit's skeleton writes. Everything after the end marker belongs to the repo and is never compared.
-- **Updating the base.** Bump the `spec-project-setup` pin, replace the marked block with the new commit's text and markers, review the diff and record the change in the project's version and Sync Impact Report as the constitution command expects.
+- **Updating the base.** Bump the `spec-project-setup` pin and re-run [adoption](adopt.md): it replaces the marked block with the new commit's text and markers and proposes the project's version and Sync Impact Report change as the constitution command expects.
 
 Use the pinned release's constitution command/governance expectations without editing upstream templates.
 

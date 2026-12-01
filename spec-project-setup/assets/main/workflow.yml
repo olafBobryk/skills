@@ -2,7 +2,7 @@ schema_version: "1.0"
 workflow:
   id: main
   name: Main thread
-  version: "1.2.0"
+  version: "1.3.0"
   description: "Owner-followed workflow; optional checkpoints attest to manual stages in README.md"
 requires:
   speckit_version: ">=1.4.3"

@@ -1,0 +1,50 @@
+schema_version: "1.0"
+workflow:
+  id: build
+  name: Build in batches
+  version: "1.0.0"
+  description: "Owner-followed batch build; optional checkpoints attest to manual stages in README.md"
+requires:
+  speckit_version: ">=1.4.3"
+inputs:
+  batch:
+    type: string
+    required: true
+    prompt: "The batch being built"
+  settle_verdict:
+    type: string
+    default: ""
+  notes_verdict:
+    type: string
+    default: ""
+  returns_verdict:
+    type: string
+    default: ""
+  land_verdict:
+    type: string
+    default: ""
+steps:
+  - id: settle
+    type: gate
+    verdict_input: settle_verdict
+    message: "README stage 1: spec settled, worker units with owned files and requirement IDs, analyze clean, unlazy gates written, blockers checked."
+    options: [approve, reject]
+    on_reject: abort
+  - id: notes
+    type: gate
+    verdict_input: notes_verdict
+    message: "README stage 2: integration branch and unit worktrees exist, every planner note checked and approved before its worker started, STOPPED returns answered through the spec."
+    options: [approve, reject]
+    on_reject: abort
+  - id: returns
+    type: gate
+    verdict_input: returns_verdict
+    message: "README stage 3: for every merged unit the owner re-ran the checks, the ownership check passed, the reviewer ran on code and spec only, and every shortcut is fixed or a known limitation in the spec. A report is not evidence."
+    options: [approve, reject]
+    on_reject: abort
+  - id: land
+    type: gate
+    verdict_input: land_verdict
+    message: "README stage 4: full checks and batch gates pass on the integrated branch. This checkpoint does not authorize or perform a push, pull request or merge."
+    options: [approve, reject]
+    on_reject: abort

@@ -4,11 +4,13 @@ The selected default is an interactive owner following the project-owned Spec Ki
 
 ## Package and menu
 
-Install [assets/main](../assets/main/README.md) into `.specify/workflows/main/` using the pinned release's local package installation support. The v1.4.5 command is `sh scripts/specify.sh workflow add <absolute-path-to-this-skill/assets/main> --dev`. Resolve the actual asset path first; the launcher changes directory to the project. This registers the package and preserves its companion README. Never overwrite an unrelated installed workflow with the same ID.
+Install [assets/main](../assets/main/README.md) into `.specify/workflows/main/` and [assets/build](../assets/build/README.md) into `.specify/workflows/build/` using the pinned release's local package installation support. The v1.4.5 commands, run after the skills lock has installed this skill into the project, are `sh scripts/specify.sh workflow add .agents/skills/spec-project-setup/assets/main --dev` and the same for `assets/build`. The launcher changes directory to the project, so the path is relative to its root and the registry records no machine path. This registers each package and preserves its companion files. Never overwrite an unrelated installed workflow with the same ID; in an existing repo, [adoption](adopt.md) proposes that replacement.
+
+Copy `assets/build/agents/planner.md`, `worker.md` and `reviewer.md` to `.claude/agents/build-planner.md`, `build-worker.md` and `build-reviewer.md`, so Claude Code loads the build roles by name. Their model and effort are settings, not part of the files; see the build README.
 
 The package includes the owner procedure, its decision-records companion and the corresponding gate-only definition. Verify that the companion was installed. It owns immediate answer capture and optional upstream research/design; actual topic records are created only as needed. Keep the bundled upstream `speckit` workflow untouched. Adapt references only for real selected project facts; keep its owner role, bounded delegation, explicit choices and verification boundaries.
 
-Create WORKFLOWS.md from [the seven-entry menu](../assets/WORKFLOWS.md). These are established procedures, not empty scaffold. Keep it names-only: each entry links its canonical procedure. For client projects, copy [client-context.md](client-context.md) to `process/client-records.md` and add the five links below. Do not create that file or these entries for non-client projects.
+Create WORKFLOWS.md from [the eight-entry menu](../assets/WORKFLOWS.md). These are established procedures, not empty scaffold. Keep it names-only: each entry links its canonical procedure. For client projects, copy [client-context.md](client-context.md) to `process/client-records.md` and add the five links below. Do not create that file or these entries for non-client projects.
 
 ```markdown
 - [Gather client context](process/client-records.md#gather-client-context)
@@ -28,7 +30,7 @@ Use the pinned engine's Python `WorkflowEngine.load_workflow` then `validate` fo
 
 Command/prompt steps added later invoke an integration CLI, not the current chat. Check actual integration behavior before claiming delegated execution works. The present gate-only package does not require such a dispatch test and does not imply Claude/Codex worker handoff was verified.
 
-Check installed package contents, local menu/entrypoint targets and anchors, opt-in board behavior, and representative task routing. Report structural checks, checkpoint tests and behavioral walkthroughs distinctly. Preserve the skill's new-project-only scope and all upstream managed files.
+Check installed package contents, local menu/entrypoint targets and anchors, opt-in board behavior, and representative task routing. Report structural checks, checkpoint tests and behavioral walkthroughs distinctly. Preserve all upstream managed files; an existing repo follows [adoption](adopt.md).
 
 ## Official references
 
@@ -49,4 +51,4 @@ Link the procedure from AGENTS/README and add thin routing: after user acceptanc
 
 Record actual source/downstream locations as they become known, without a mandatory adapter registry. If the project already supplies downstream agent instructions, include a thin referral to this source-owned procedure so the acceptance offer is reachable from the downstream owner too; do not invent a generator or duplicate the procedure in each consumer. Existing skills/procedures may locate the toolkit. A missing source location is a gap to resolve, not permission to guess.
 
-Check the complete route from downstream acceptance to the offer, and from a harvest request to candidate selection, answer capture, implementation and verification. Preserve the main workflow's optional `rpi` research/design and board rules. A non-applicable project gets no harvest file or menu entry. This optional setup does not authorize retrofitting existing repos; separately requested maintenance follows that repo's own rules.
+Check the complete route from downstream acceptance to the offer, and from a harvest request to candidate selection, answer capture, implementation and verification. Preserve the main workflow's optional `rpi` research/design and board rules. A non-applicable project gets no harvest file or menu entry. This optional layer is not added to an existing repo by adoption; separately requested maintenance follows that repo's own rules.
