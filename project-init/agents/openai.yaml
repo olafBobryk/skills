@@ -1,0 +1,3 @@
+interface:
+  display_name: "Project init"
+  short_description: "Set up new projects with pinned Spec Kit, a layered constitution and a skills lock"

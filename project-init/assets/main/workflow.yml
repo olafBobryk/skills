@@ -1,0 +1,68 @@
+schema_version: "1.0"
+workflow:
+  id: main
+  name: Main thread
+  version: "1.2.0"
+  description: "Owner-followed workflow; optional checkpoints attest to manual stages in README.md"
+requires:
+  speckit_version: ">=1.4.3"
+inputs:
+  request:
+    type: string
+    required: true
+    prompt: "The agreed request being tracked"
+  route_verdict:
+    type: string
+    default: ""
+  shape_verdict:
+    type: string
+    default: ""
+  specify_verdict:
+    type: string
+    default: ""
+  plan_verdict:
+    type: string
+    default: ""
+  verify_verdict:
+    type: string
+    default: ""
+  deliver_verdict:
+    type: string
+    default: ""
+steps:
+  - id: route
+    type: gate
+    verdict_input: route_verdict
+    message: "README stage 1: owner routed the request. Approve this checkpoint only for work needing this tracked sequence; answer simple questions directly."
+    options: [approve, reject]
+    on_reject: abort
+  - id: shape
+    type: gate
+    verdict_input: shape_verdict
+    message: "README stage 2: intent checked, material answers saved, optional research/design run or skip reported, remaining choices resolved and shared understanding confirmed. Recommendation or silence is not agreement."
+    options: [approve, reject]
+    on_reject: abort
+  - id: specify
+    type: gate
+    verdict_input: specify_verdict
+    message: "README stage 3: owning spec incorporates applicable accepted discussion outcomes with source and return links; material gaps are resolved. This gate does not write a spec."
+    options: [approve, reject]
+    on_reject: abort
+  - id: plan
+    type: gate
+    verdict_input: plan_verdict
+    message: "README stage 4: simplest sufficient plan reviewed, tasks analyzed, ownership and required evidence assigned; dependent choices are resolved."
+    options: [approve, reject]
+    on_reject: abort
+  - id: verify
+    type: gate
+    verdict_input: verify_verdict
+    message: "README stage 5: implementation and combined-result checks are evidenced, review findings handled and limitations recorded. A worker exit is not verification."
+    options: [approve, reject]
+    on_reject: abort
+  - id: deliver
+    type: gate
+    verdict_input: deliver_verdict
+    message: "README stage 6: result and review links delivered, canonical records maintained. Record actual landing status; this checkpoint does not authorize or perform git or external actions."
+    options: [approve, reject]
+    on_reject: abort

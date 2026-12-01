@@ -1,0 +1,7 @@
+- [Main thread](.specify/workflows/main/README.md)
+- [Research and design](.specify/workflows/main/README.md#research-and-design)
+- [Grill a decision](.specify/workflows/main/README.md#grill-a-decision)
+- [Review options on a decision board](.specify/workflows/main/README.md#review-options-on-a-decision-board)
+- [Specify a feature](.specify/workflows/main/README.md#specify-a-feature)
+- [Verify work](.specify/workflows/main/README.md#verify-work)
+- [Land a change](.specify/workflows/main/README.md#land-a-change)
