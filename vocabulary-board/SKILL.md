@@ -5,8 +5,6 @@ description: Create a standalone interactive image grid that teaches the vocabul
 
 # Vocabulary board
 
-Use this skill in any field. Give it a task, and it’ll show you the words to ask for the changes you want.
-
 Give the user one self-contained HTML file they can open offline. The page is just a grid of visual examples. Each tile teaches one term through one pointed example and one request the user could make.
 
 ## Decide what belongs
