@@ -51,15 +51,24 @@ def modes_of(m):
     return [v] if isinstance(v, str) else list(v)
 
 
+def learnable(message):
+    """Use human-origin evidence only; provenance is declared by the writer."""
+    origin = message.get("origin")
+    return (isinstance(origin, str) and bool(origin.strip())
+            and origin.strip().lower() != "agent-draft-approved"
+            and ("draft" not in message or message["draft"] is None
+                 or message["draft"].strip() != message["text"].strip()))
+
+
 def load(repo):
     reg = repo / "registry" / "messages.jsonl"
     rows = [json.loads(l) for l in reg.read_text().splitlines() if l.strip()] if reg.exists() else []
+    eligible = [m for m in rows if learnable(m)]
+    if len(eligible) != len(rows):
+        print(f"warning: excluded {len(rows) - len(eligible)} entries without human-written evidence; review the registry", file=sys.stderr)
+    rows = eligible
     rows.sort(key=lambda m: (m.get("date", ""), m.get("time", "")))
     return rows
-
-
-def weight(m):
-    return 0.5 if m.get("origin") == "agent-draft-approved" else 1.0
 
 
 def emojis(t):
@@ -78,8 +87,7 @@ def pct(xs, p):
 
 
 def share(rows, pred):
-    tot = sum(weight(m) for m in rows)
-    return round(sum(weight(m) for m in rows if pred(m["text"])) / tot, 2) if tot else 0
+    return round(sum(1 for m in rows if pred(m["text"])) / len(rows), 2) if rows else 0
 
 
 def measure(rows):
@@ -92,19 +100,19 @@ def measure(rows):
     em = Counter()
     for m in rows:
         for e in emojis(m["text"]):
-            em[e] += weight(m)
+            em[e] += 1
     repeats = sum(1 for a, b in zip(rows, rows[1:])
                   if set(emojis(a["text"])) & set(emojis(b["text"])))
     wf = Counter()
     for m in rows:
         for w in words(m["text"]):
-            wf[w] += weight(m)
+            wf[w] += 1
     openers = Counter(" ".join(words(m["text"])[:2]) for m in rows)
     closers = Counter(" ".join(words(m["text"])[-3:]) for m in rows)
     end_emoji = sum(1 for m in rows if emojis(m["text"]) and EMOJI.search(m["text"].rstrip()[-2:]))
     return {
         "count": len(rows),
-        "weighted_count": sum(weight(m) for m in rows),
+        "weighted_count": len(rows),
         "length": {
             "words_median": st.median(lens_w), "words_p90": pct(lens_w, .9), "words_max": max(lens_w),
             "chars_median": st.median(lens_c), "chars_p90": pct(lens_c, .9),

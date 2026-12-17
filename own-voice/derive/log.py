@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from derive import config, find_repo, mode_names  # noqa: E402
+from derive import config, find_repo, learnable, mode_names  # noqa: E402
 
 
 def main():
@@ -61,6 +61,8 @@ def main():
         m["draft"] = Path(o.draft_file).read_text().rstrip("\n")
     if o.note:
         m["note"] = o.note
+    if not learnable(m):
+        sys.exit("not logged: only human-written or human-rewritten messages qualify; unchanged AI drafts do not")
     with reg.open("a") as f:
         f.write(json.dumps(m, ensure_ascii=False) + "\n")
     subprocess.run([sys.executable, "-B", str(Path(__file__).resolve().parent / "derive.py"), "--repo", str(repo)], check=True)

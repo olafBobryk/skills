@@ -20,8 +20,9 @@ Below, `SKILL` is this skill's folder and `DATA` is the data repo.
 
 ## How it works (tell a new person this, in a few lines)
 
-1. **Log what you really send.** Each message goes in the registry exactly as
-   sent, typos included, with the draft you rewrote when there was one.
+1. **Log your own writing.** Record messages you wrote or meaningfully rewrote
+   from a draft, exactly as sent, typos included. Never log unchanged or fully
+   AI-generated messages, even when you approved and sent them.
 2. **Patterns come from the log.** Length, emojis, openers, closers, words and
    punctuation are measured from it, and so is what you change in drafts.
 3. **Lint compares a draft with your patterns** and flags drift before you
@@ -71,7 +72,7 @@ Setup runs instead of drafting.
    git -C "$DATA" add -A && git -C "$DATA" commit -qm "Set up own-voice"
    ```
 
-   That is an empty registry, `voice.json`, an empty constitution for their own
+   That is an empty registry, `voice.json`, a starter constitution for their own
    rules, the spec, and empty patterns.
 4. **No remote.** Create a private remote only when the person says yes.
    Never a public one: the registry holds real messages.
@@ -126,8 +127,10 @@ draft and send, then records the send in its own files.
 ## When the person sends something
 
 When the person confirms a message is sent (a screenshot, "sent", or a send
-you made after their yes), log it exactly as sent, typos included. If you
-drafted it, log your draft too:
+you made after their yes), log it exactly as sent, typos included, only if they
+wrote it or meaningfully rewrote your draft. If a message was wholly generated
+by an agent and sent unchanged, do not log it or label it as their writing.
+If you drafted a message they rewrote, log the original draft too:
 
 ```sh
 python3 "$SKILL/derive/log.py" --repo "$DATA" --id <project>-<date>-<slug> \
@@ -136,7 +139,7 @@ python3 "$SKILL/derive/log.py" --repo "$DATA" --id <project>-<date>-<slug> \
   --text-file sent.txt --draft-file draft.txt
 ```
 
-- Only the person's own sent messages go in, never messages they received.
+- Only the person's own sent messages go in, never messages they received or fully AI-generated messages. Sending and learning are separate decisions.
 - Recipients go in by role (`client`, `partner`, `team`, `friend`), never by
   name or phone number.
 - `log.py` refuses modes, channels and sub-channels that aren't in
@@ -148,8 +151,7 @@ python3 "$SKILL/derive/log.py" --repo "$DATA" --id <project>-<date>-<slug> \
 - `own`: they wrote it.
 - `own-rewrite`: they rewrote your draft.
 - `own-rewrite-grammar-passed`: they rewrote it, then you fixed its grammar.
-- `agent-draft-approved`: they sent your draft unchanged. It counts at half
-  weight.
+- `agent-draft-approved` is a legacy origin, rejected for new logs and excluded from every derived pattern. Existing private registries may have their own labels for genuinely human-origin messages. Do not invent a human-origin label for AI text.
 
 ## Changing the rules
 
@@ -161,4 +163,5 @@ python3 "$SKILL/derive/log.py" --repo "$DATA" --id <project>-<date>-<slug> \
   `derive.py` and `lint.py`, in this skill.
 
 Because the registry keeps the raw messages, every pattern can be rebuilt
-after any change.
+after any change. After upgrading, re-run `derive.py` before using existing
+patterns; review excluded entries privately. No automatic deletion or upload.

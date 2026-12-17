@@ -5,7 +5,7 @@ patterns derived from them, and the person's own writing rules.
 
 - `voice.json`: modes, channels and sub-channels.
 - `constitution.md`: the person's own rules.
-- `registry/messages.jsonl`: every sent message, exactly as sent.
+- `registry/messages.jsonl`: only the messages the person authored or meaningfully rewrote, exactly as sent. Fully AI-generated messages never enter the registry.
 - `patterns/`: generated from the registry. Never edit by hand.
 - `derive/SPEC.md`: what the scripts measure.
 

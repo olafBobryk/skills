@@ -62,14 +62,12 @@ One JSON object per line:
 | `kind` | `sent` |
 | `text` | exactly what was sent, typos included |
 | `draft` | optional: the agent draft the person rewrote into `text` |
-| `origin` | who wrote it, e.g. `own`, `own-rewrite`, `own-rewrite-grammar-passed`, `agent-draft-approved`. A data repo may use its own names; only `agent-draft-approved` is special. |
+| `origin` | who wrote it, e.g. `own`, `own-rewrite`, `own-rewrite-grammar-passed`. A data repo may use its own names for genuinely human-origin messages. |
 | `note` | optional context |
 
-Messages with origin `agent-draft-approved` count toward patterns at half
-weight: the person approved them but didn't write them.
+Only messages the person wrote or meaningfully rewrote themselves qualify. A fully AI-generated message is not evidence of their voice, even if sent. `agent-draft-approved` is a legacy origin: new logs reject it and derivation excludes it from **all** measurements. Missing or blank origins and entries with an unchanged recorded draft are excluded too. Custom human-origin labels remain supported; the scripts cannot independently prove authorship, so the declared provenance and original draft must be truthful. Existing data is not deleted automatically. Re-run derivation after upgrading.
 
-Only the person's own sent messages go in the registry, never messages they
-received.
+Never include received messages.
 
 ## Scopes
 
@@ -86,7 +84,7 @@ Each measurement below is computed for:
 
 ## Measurements
 
-1. **Volume:** message count, weighted count.
+1. **Volume:** eligible message count; `weighted_count` is retained for compatibility and equals the count.
 2. **Length:** words and characters per message (median, 90th percentile, max), sentences per message, words per sentence (median).
 3. **Emoji:**
    - set with counts
@@ -151,6 +149,6 @@ python3 derive/log.py --repo DATA --id acme-YYYY-MM-DD-intro --mode work \
 ```
 
 It refuses a mode, channel or sub-channel that isn't in `voice.json`, a
-sub-channel under another channel, and a duplicate `id`. Repeat `--mode` for
+sub-channel under another channel, a duplicate `id`, and entries with excluded or unchanged-draft provenance. Repeat `--mode` for
 a message in several modes; one mode is stored as a string. It appends the
 message and re-runs `derive.py`.

@@ -13,7 +13,10 @@ It is always the same person speaking; a mode only shifts the register.
 
 ## Rules
 
-None yet. Add a rule only when the person decides one.
+1. Learn only from messages the person wrote or meaningfully rewrote. Never put entirely AI-generated messages in the registry, even if the person approved and sent them.
+2. When editing the person's own text, keep its phrasing, intent and order; fix grammar and clarity only.
+
+Add personal rules only when the person decides them.
 
 ## How this changes
 
