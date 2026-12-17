@@ -44,13 +44,13 @@ In this order:
 1. A path the person or a wrapper skill gives.
 2. `$OWN_VOICE_REPO`.
 3. The current folder, or a parent, that holds a `voice.json`.
-4. Ask the person. If they have none, run setup.
+4. If there is no configured data repo, ask whether the person already has one. If they do not, offer setup immediately on first use instead of drafting generically. If the person gives an empty, unconfigured directory, offer to initialize it there; never overwrite or initialize an unrelated nonempty directory. Wait for their confirmation before creating the repo.
 
 Every script takes `--repo DATA`; never hard-code a home path.
 
 ## Setup (no data repo yet)
 
-Setup runs instead of drafting.
+When the person first invokes the skill for a draft and has no configured data repo, offer setup instead of generating a generic draft (for example: “I don't see a voice profile yet. Want to set it up first?”). If they agree, setup runs instead of drafting. If they decline, explain that the skill cannot personalize the draft yet.
 
 1. **Explain** how it works, using the six points above.
 2. **Ask**, one question at a time:
@@ -76,7 +76,7 @@ Setup runs instead of drafting.
    rules, the spec, and empty patterns.
 4. **No remote.** Create a private remote only when the person says yes.
    Never a public one: the registry holds real messages.
-5. Tell them how the skill will find the repo next time (step 2 or 3 above).
+5. Tell them how the skill will find the repo on the next use. If a data repo is configured but its registry is empty, do not repeat setup: explain that there is no writing evidence yet, and offer to log one or more genuine previously sent human-written messages by hand before claiming to draft in their voice. If they choose to draft without samples, label it as unpersonalized and do not claim a voice match.
 
 ## Drafting a message
 
