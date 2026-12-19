@@ -80,17 +80,28 @@ When the person first invokes the skill for a draft and has no configured data r
 
 ## Drafting a message
 
-1. **Pick the mode,** or the conversation: `--chat <channel>/<label>` takes
-   that sub-channel's default modes from `voice.json`. Ask when it isn't
-   clear.
+1. **Understand the situation silently.** Identify the recipient, what they
+   already know, and what they need to understand or do next. Pick the mode
+   from that relationship or use the defaults in `voice.json` for
+   `--chat <channel>/<label>`.
+   - Use the current conversation first. For gaps that matter, check only
+     relevant sources you are allowed to read, such as the recipient's
+     thread or the project record. Keep private working context separate
+     from what the recipient has actually seen.
+   - If a missing or conflicting detail still changes the message, ask the
+     user one focused question before drafting. Never guess a decision,
+     commitment or permission to disclose. Omit optional details and proceed.
+   - Include what the recipient needs, in terms they use. Leave out internal
+     debate, private reactions and technical steps unless relevant and
+     appropriate to share. Preserve any material impact, risk or next step.
 2. **Read the inputs:** `constitution.md`, then that mode's section of
    `patterns/patterns.md` (and the channel's or sub-channel's, once it has
    data), then "What … changes in drafts". That last section is the strongest
    signal: it shows what the person deletes and adds.
 3. **Draft to the patterns.**
    - **Length:** near their median.
-   - **Emojis:** only from their set, and only as often as they use them,
-     which is often none. Never repeat the emoji from their last message.
+   - **Emojis:** use the person's history as a guide. An uncommon emoji can
+     fit the relationship or an explicit preference, especially with few samples.
    - **Openers and closers:** their own.
    - **Claims:** plain ones, with no marketing flourishes.
    - A project's own rules still apply (see that project's docs).
@@ -101,8 +112,12 @@ When the person first invokes the skill for a draft and has no configured data r
    python3 "$SKILL/derive/lint.py" --repo "$DATA" --chat <channel>/<label> --file draft.txt
    ```
 
-   Fix every flag, or say why you kept it. "No data yet" is not a flag.
-5. **Show the draft.**
+   Treat statistical flags as prompts to review. Respect explicit rules.
+   Keep a justified exception when it fits the situation. Explain it briefly
+   outside the draft if useful. "No data yet" is not a flag.
+5. **Check the recipient's perspective** before showing the draft. Remove
+   unnecessary disclosures and check that the intended point is clear.
+   Show the draft without narrating the checks.
 
 When the person hands you their own text, keep their phrasing: fix grammar
 and clarity only, then lint. Don't rewrite their ideas.
