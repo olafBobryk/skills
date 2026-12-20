@@ -26,6 +26,10 @@ Use the quickest way that shows the user enough to decide, on the screen they ha
 | `sign-off-board`, if installed | Many finished items to approve | It is not for choosing |
 | Plain text | One open question, or a discussion | Put it last. Several questions get lost |
 
-Load the named skill for how a board is made.
+Before using one, read how: [question card](references/question-card.md), [drawing](references/drawing.md), or the board's own skill.
 
 Whichever you use, the user can answer from that one place, without reading the chat around it: plain words, no bare codes, room for their own words. If it can't show or didn't arrive, use whatever can.
+
+## When it was the wrong way
+
+The user closes it, doesn't get it, or asks for something else: ask again a better way, right then. Don't write a rule for it. Wrong picks are collected and turned into improvements only in a [harvest](references/harvest.md), when the user asks for one.
