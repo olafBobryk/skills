@@ -3,16 +3,14 @@
 <!--
   Decision board template (decision-board skill).
   One page per grilling round, one <section class="card"> per question, numbered Q1, Q2... in asking order.
-  Every card has four mandatory parts: annotated screenshots, sources, options table, recommendation.
+  Every card has a core: the question, the options in one line each, the recommendation and why.
+  Everything marked BLOCK is optional: keep the blocks this question needs and delete the rest.
+  SKILL.md says when each block helps. Add a block of your own when none fits.
   Boxes and pins are positioned in percent of the image (left/top/width/height), so they scale with it.
   Put a pin at the box's top-left corner (left = box left, top = box top) unless that hides the element.
   Replace every placeholder; the grey placeholder image is for this template only, never for a board.
   To stamp a decided card: fill the .decided line and remove its `hidden` attribute.
-  Search codes: every card gets a unique code (<round>-<question>, e.g. R1-Q2) as a visible tag in its card head,
-  with id equal to the code, so Cmd-F on the code lands on the card first. Each part gets a sub-code at its heading:
-  CODE.start (the base's default starting point, if the board has one), CODE.shots, CODE.sources, CODE.options, CODE.rec,
-  plus any extra part (e.g. CODE.compare). Keep codes out of the table of contents, the intro and cross-links,
-  so the first match in the page text is always the card head. Check: document.body.innerText.indexOf(code).
+  Each card has one code (R1-Q2) as a small tag, with id equal to it. Name the card in plain words when asking.
 -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Inter:wght@400;500;600;700&display=swap');
@@ -206,32 +204,26 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
   .lede{font-size:16.5px}
   .plain{font-size:16px}
 }
+.opts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
 </style>
 
 <div class="wrap">
 <header class="top">
-  <p class="kicker">Project name · Round 1 decisions</p>
-  <h1 class="display">Round 1: what we need you to decide</h1>
-  <p class="lede">One card per question, in the order we'll ask them in chat. Each card shows the options on real pages, quotes what we already know, says what each option changes, and gives our recommendation. Your answer in chat is the decision; the recommendation is not.</p>
-  <ul class="how">
-    <li><b>Blue numbers</b> point at the part of the page that matters.</li>
-    <li><b>Green</b> is our recommendation.</li>
-    <li><b>Decided</b> stamps appear once you've answered.</li>
-  </ul>
+  <p class="kicker">Project name · Round 1</p>
+  <!-- Only with more than one card -->
   <ul class="toc">
-    <li><a href="#q1">Q1 · Short question name</a></li>
+    <li><a href="#q1">Short question name</a></li>
   </ul>
 </header>
 
-<!-- Q1: copy this whole section per question -->
+<!-- Copy this whole section per question -->
 <section class="card" id="q1">
   <p class="decided" hidden><span class="lbl">Decided</span> Option A, 16 Nov 2026 · <a href="#">record</a></p>
-  <div class="card-head"><span class="code code-main" id="R1-Q1">R1-Q1</span><span class="qnum">Q1 · Feature 000</span><span class="pill scope">In scope</span></div>
-  <h2 class="display">The decision, as a plain question</h2>
-  <p class="plain">Two or three sentences of context: what part of the store this is, what the shopper sees, and why it needs a choice now.</p>
-  <p class="term"><b>Term</b> means a one-line definition of any jargon used on this card.</p>
+  <div class="card-head"><span class="code code-main" id="R1-Q1">R1-Q1</span></div>
+  <h2 class="display">The question, in one plain line</h2>
 
-  <h3><span class="code" id="R1-Q1.shots">R1-Q1.shots</span> The options, on real pages</h3>
+  <!-- BLOCK big picture of each option; the boxes, pins and legend are the numbers block -->
+  <h3>The options</h3>
   <div class="pair">
     <figure>
       <p class="step"><span class="opt-tag">A</span>What option A looks like</p>
@@ -265,41 +257,58 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
     </figure>
   </div>
 
-  <!-- When there is nothing on a store to capture: an annotated capture of where it lives, or a labelled diagram like this.
+  <!-- CORE the options and the recommendation -->
+  <ul class="opts">
+    <li><span class="opt-tag">A</span> <b>Option name.</b> One line on what it means.</li>
+    <li><span class="opt-tag">B</span> <b>Option name.</b> One line on what it means.</li>
+  </ul>
+  <div class="callout rec">
+    <h4>Our recommendation</h4>
+    <p><b>Option A.</b> The reason, in one or two sentences.</p>
+  </div>
+
+  <!-- BLOCK before and after -->
+  <h3>Before and after</h3>
+  <div class="pair">
+    <figure><p class="step">Before</p><div class="shot"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='560'%3E%3Crect width='800' height='560' fill='%23e9e6df'/%3E%3Crect x='40' y='40' width='720' height='60' rx='6' fill='%23d6d2c8'/%3E%3Crect x='40' y='140' width='340' height='380' rx='6' fill='%23d6d2c8'/%3E%3Crect x='420' y='140' width='340' height='120' rx='6' fill='%23d6d2c8'/%3E%3Ctext x='400' y='330' font-family='sans-serif' font-size='26' fill='%235d606a' text-anchor='middle'%3EReplace with a real capture%3C/text%3E%3C/svg%3E" width="800" height="560" alt="Placeholder: the page today" loading="lazy"></div></figure>
+    <figure><p class="step">After</p><div class="shot"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='560'%3E%3Crect width='800' height='560' fill='%23e9e6df'/%3E%3Crect x='40' y='40' width='720' height='60' rx='6' fill='%23d6d2c8'/%3E%3Crect x='40' y='140' width='340' height='380' rx='6' fill='%23d6d2c8'/%3E%3Crect x='420' y='140' width='340' height='120' rx='6' fill='%23d6d2c8'/%3E%3Ctext x='400' y='330' font-family='sans-serif' font-size='26' fill='%235d606a' text-anchor='middle'%3EReplace with a real capture%3C/text%3E%3C/svg%3E" width="800" height="560" alt="Placeholder: the page with the change" loading="lazy"></div></figure>
+  </div>
+
+  <!-- BLOCK labelled diagram -->
+  <!-- Nothing to capture: uncomment this diagram.
   <div class="diagram" aria-label="Diagram of where the setting lives">
     <div class="dg"><h4>Today</h4><div class="node hot"><span class="n">1</span><div class="u">path/or/admin/page</div><div class="t">Where it lives now</div></div></div>
     <div class="dg"><h4>After the change</h4><div class="node"><span class="n">2</span><div class="u">path/or/admin/page</div><div class="t">Where it would live</div></div></div>
   </div>
   -->
 
-  <h3><span class="code" id="R1-Q1.sources">R1-Q1.sources</span> Sources and context</h3>
+  <!-- BLOCK what each option changes -->
+  <h3>What each option changes</h3>
+  <div class="tbl-wrap">
+  <table class="tbl">
+    <thead><tr><th>Option</th><th>What people get</th><th>Trade-off</th><th>What it sets off</th></tr></thead>
+    <tbody>
+      <tr class="recommended"><td>A · Option name</td><td data-label="People get">What changes for them.</td><td data-label="Trade-off">What we give up.</td><td data-label="Sets off">Features affected, asks to the client, access, extra work, cost.</td></tr>
+      <tr><td>B · Option name</td><td data-label="People get">What changes for them.</td><td data-label="Trade-off">What we give up.</td><td data-label="Sets off">Features affected, asks, access, work, cost.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- BLOCK spec and issue -->
+  <h3>Spec and issue</h3>
+  <ul class="sources">
+    <li><q>The spec line that limits this choice, or would change.</q><span class="cite">In scope · <a href="#">spec name, section</a></span></li>
+    <li>Issue title: one line on what it says.<span class="cite">Linear · <a href="#">issue</a></span></li>
+  </ul>
+
+  <!-- BLOCK sources -->
+  <h3>Sources and context</h3>
   <ul class="sources">
     <li><q>The line from the signed scope that bears on this decision.</q><span class="cite">Signed scope, §N · <a href="#">scope document</a></span></li>
     <li><q>The client's own words.</q><span class="cite">Client name, DD Mon, WhatsApp · <a href="#">communication log</a></span></li>
     <li><q>A research finding.</q><span class="cite">Research ID X1 · <a href="#">checklist</a></span></li>
     <li><q>An earlier decision or open question.</q><span class="cite">Decisions log, DD Mon · <a href="#">decisions</a></span></li>
   </ul>
-  <p class="term"><b>Scope:</b> in scope (deliverable N), or a change request that needs a written quote.</p>
-
-  <h3><span class="code" id="R1-Q1.options">R1-Q1.options</span> What each option changes</h3>
-  <div class="tbl-wrap">
-  <table class="tbl">
-    <thead><tr><th>Option</th><th>What the shopper gets</th><th>Trade-off</th><th>What it sets off</th></tr></thead>
-    <tbody>
-      <tr class="recommended"><td>A · Option name</td><td data-label="Shopper gets">What changes for the shopper.</td><td data-label="Trade-off">What we give up.</td><td data-label="Sets off">Features affected, asks to the client, access, extra work, cost.</td></tr>
-      <tr><td>B · Option name</td><td data-label="Shopper gets">What changes for the shopper.</td><td data-label="Trade-off">What we give up.</td><td data-label="Sets off">Features affected, asks, access, work, cost.</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <div class="callout rec">
-    <h4><span class="code" id="R1-Q1.rec">R1-Q1.rec</span> Our recommendation</h4>
-    <p><b>Option A.</b> The reason, in one or two sentences. This is a recommendation, not a selection: your answer decides.</p>
-  </div>
-  <div class="ask">
-    <span class="lbl">We'll ask in chat</span>
-    <p>Q1 Short name: the exact question, with the recommended option first.</p>
-  </div>
 </section>
 
 <footer>

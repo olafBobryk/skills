@@ -16,7 +16,7 @@ Open the linked canonical procedure before doing its work. Ordinary language is 
 
 ## 2. Shape the change
 
-Follow [Grill a decision](#grill-a-decision) to check intent, reusing known answers. Apply [decision recording](decision-records.md): save material answers immediately, offer optional deeper research/design for a concrete uncertainty, then grill remaining choices. An explicit research/design request opts in for its scope; routine fact-finding needs no separate opt-in. Preserve selected decisions and confirm shared understanding before dependent implementation. Use [the decision board](#review-options-on-a-decision-board) only when requested or required by an explicitly selected project rule.
+Follow [Grill a decision](#grill-a-decision) to check intent, reusing known answers. Apply [decision recording](decision-records.md): save material answers immediately, offer optional deeper research/design for a concrete uncertainty, then grill remaining choices. An explicit research/design request opts in for its scope; routine fact-finding needs no separate opt-in. Preserve selected decisions and confirm shared understanding before dependent implementation. `how-to-ask` says when [the decision board](#review-options-on-a-decision-board) fits.
 
 ## 3. Specify the behavior
 
@@ -62,9 +62,9 @@ Use the [optional HumanLayer research and design](decision-records.md#optional-h
 
 ## Review options on a decision board
 
-Use only when the project owner requests `decision-board` or an explicitly selected project rule requires it. Its menu presence does not make boards mandatory for every grilling round.
+Use when `how-to-ask` points to a board, or the project owner asks for one.
 
-Load the available `decision-board` skill. It owns evidence presentation, one board per round, question cards, publication, visual checking and decided stamps. Grilling owns the decision sequence. The user's answer lives in the owning spec/discussion; the board links that record. Exact-result approvals such as sending or landing follow their own approval boundary, not a new option-comparison round.
+Load the available `decision-board` skill. It owns the board and its blocks. Grilling owns the decision sequence. The user's answer lives in the owning spec/discussion; the board links that record. Exact-result approvals such as sending or landing follow their own approval boundary, not a new option-comparison round.
 
 ## Specify a feature
 

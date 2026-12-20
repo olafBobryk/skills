@@ -14,6 +14,7 @@ The project pins this skill and the skills its workflows call in a committed `sk
 export DISABLE_TELEMETRY=1
 npx skills@1.9.0 add olafBobryk/skills@<sha> --skill spec-project-setup -a claude-code codex -y
 npx skills@1.9.0 add mattpocock/skills --skill grilling -a claude-code codex -y
+npx skills@1.9.0 add olafBobryk/skills@<sha> --skill how-to-ask -a claude-code codex -y
 npx skills@1.9.0 add olafBobryk/skills@<sha> --skill decision-board -a claude-code codex -y
 npx skills@1.9.0 add humanlayer/skills@4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329 --skill rpi -a claude-code codex -y
 npx skills@1.9.0 add Leonxlnx/unlazy --skill unlazy -a claude-code codex -y
@@ -24,7 +25,8 @@ npx skills@1.9.0 add DietrichGebert/ponytail --skill ponytail-review -a claude-c
 | --- | --- |
 | `spec-project-setup` | this setup; its lock entry is the project's receipt for the base |
 | `grilling` | every material choice ([Grill a decision](../assets/main/README.md#grill-a-decision)) |
-| `decision-board` | opt-in boards ([Review options on a decision board](../assets/main/README.md#review-options-on-a-decision-board)) |
+| `how-to-ask` | every question to the project owner: whether to ask, and the quickest way |
+| `decision-board` | choices that need real screens in detail ([Review options on a decision board](../assets/main/README.md#review-options-on-a-decision-board)) |
 | `rpi` | optional research and design ([decision recording](../assets/main/decision-records.md#optional-humanlayer-research-and-design)) |
 | `unlazy` | long or multi-part implementation ([Implement and verify](../assets/main/README.md#5-implement-and-verify), [Build in batches](../assets/build/README.md#1-settle-the-spec-before-any-worker-starts)) |
 | `ponytail-review` | independent review of a change ([Implement and verify](../assets/main/README.md#5-implement-and-verify), the build reviewer) |
@@ -69,13 +71,13 @@ Add ignores only for tools actually used. Check actual paths with `git check-ign
 Read the [constitution](.specify/memory/constitution.md). The current owner follows the [canonical main workflow](.specify/workflows/main/README.md); use the [workflow menu](WORKFLOWS.md) to find its shared procedures. <Link relevant project context only if it exists.>
 
 - One owner thread communicates with the project owner, delegates bounded work and verifies returns. Workers bring unresolved choices/results to the owner thread; they do not become a new user-facing owner.
-- Research facts; grill material choices. A recommendation, silence or successful check is not the project owner's selection.
+- Research facts; grill material choices. Use `how-to-ask` for whether and how to ask. A recommendation, silence or successful check is not the project owner's selection.
 - Use native Spec Kit artifacts for feature requirements, clarifications and technical decisions. Follow [decision recording](.specify/workflows/main/decision-records.md) for intent grilling, immediate capture, indexed topic discussions, optional research/design through the pinned `rpi` skill and linked spec handoffs. Read `docs/discussions/README.md` when present; link it here and in README when the first discussion is created. Preserve superseded answers.
 - Keep upstream Spec Kit skills, scripts, templates and bundled workflows intact; use supported local workflow additions/overlays.
 - <The explicitly selected git and external-change approval policy.>
 - Use relevant checks and report anything not run. Return the most direct review link; call a preview live only after verifying it.
 - Secrets go in ignored owner-only local files. Never request values in chat, print them or commit them.
-- Route requests to the relevant linked procedure before acting: material choices → grilling; explicit decision-board request or selected project trigger → decision board; new/changed behavior → specify; a settled spec built by workers → [build in batches](.specify/workflows/build/README.md); completion → verify and selected landing policy. Decision boards remain opt-in unless a selected project rule requires them.
+- Route requests to the relevant linked procedure before acting: material choices → grilling; new/changed behavior → specify; a settled spec built by workers → [build in batches](.specify/workflows/build/README.md); completion → verify and selected landing policy.
 - Keep canonical procedures, necessary routing and the names-only menu current together when an accepted reusable process is established or changes. One-off tasks do not create new workflows; new material policy still needs selection.
 ```
 
