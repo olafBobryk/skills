@@ -138,4 +138,19 @@ t("script parts out of order are refused", () => refuses(c => { cutdown(c); c.cu
 t("a cut on no part is refused", () => refuses(c => { cutdown(c); c.cutdown.cuts.push({ id: "C2", why: "x" }); }, /cutdown\.cuts C2 isn't on any script part/));
 t("a script part past the end is refused", () => refuses(c => { cutdown(c); c.cutdown.script[2].b = 7; }, /cutdown\.script\[2\] runs 3\.5–7 s, outside the timeline/));
 
+// Whole edits: one finished video per combination of picks.
+const edits = c => {
+  c.videos = { base: { src: "media/base.mp4" } };
+  c.slots.forEach(s => s.options.forEach(o => { delete o.video; }));
+  const e = "media/set-b.mp4", b = "media/base.mp4";
+  c.edits = { slots: ["R1-Q1", "R1-Q2"], src: { "0-0": e, "0-1": b, "1-0": e, "1-1": e, "2-0": e, "2-1": e } };
+};
+t("whole edits pass, and their options need no video", () => { const r = run(edits, "--check"); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /6 whole edits/); });
+t("whole edits are copied with the page", () => { const r = run(edits); assert.equal(r.status, 0, r.stderr); assert.ok(existsSync(join(r.out, "media/set-b.mp4"))); });
+t("a missing combination is refused", () => refuses(c => { edits(c); delete c.edits.src["2-1"]; }, /edits\.src has no video for the picks 2-1/));
+t("a combination that isn't one is refused", () => refuses(c => { edits(c); c.edits.src["3-0"] = "media/set-b.mp4"; }, /edits\.src\.3-0 isn't a combination of picks/));
+t("an edit that runs longer than the base is refused", () => refuses(c => { edits(c); c.edits.src["1-0"] = "media/alt-2f.mp4"; }, /edits\.src\.1-0 runs .* vs the base's/));
+t("an open slot left out of the edits is refused", () => refuses(c => { edits(c); c.edits.slots = ["R1-Q1"]; c.edits.src = { 0: "media/set-b.mp4", 1: "media/set-b.mp4", 2: "media/set-b.mp4" }; }, /slot R1-Q2 is open but not in edits\.slots/));
+t("without edits an option still needs a video", () => refuses(c => { delete c.slots[0].options[1].video; }, /names video "undefined"/));
+
 after(() => rmSync(dir, { recursive: true, force: true }));

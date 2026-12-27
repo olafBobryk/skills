@@ -20,6 +20,11 @@
          timeline time, in seconds, at which the clip's first frame sits.
     "audio": true on a video when the option itself is sound (SFX, music, voice): inside its slot the base is muted
     and that video plays unmuted.
+  - edits (the default when the combinations of picks fit): {"slots": ["Q1", "Q2"], "src": {"0-0": "media/e0-0.mp4", "1-0": "..."}},
+    one finished video of the whole piece per combination of picks; the key is each slot's option index, in the order of
+    "slots". The page then has one player, and a pick swaps its file while it is paused, so nothing is handed over at a
+    slot's edges. Every open slot is listed; "videos" holds only the base (the recommended combination), and options need
+    no "video". Without edits, two live videos swap at each edge, and the picture can hitch there.
   - fps: leave it out; make-board fills it from the base render so scrubbing and arrow keys step whole frames.
   - spans: the piece's segments in order (name, a = in, b = out, in seconds; thumb = one still per segment).
   - slots: one per open decision. id = the decision-board search code (R1-Q1...); a/b = the slot's in/out points;
@@ -105,7 +110,11 @@ h1 span{color:var(--muted);font-weight:400}
 .stage{display:flex;justify-content:center}
 .screen{position:relative;width:min(300px,70vw);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line)}
 .screen.wide{width:min(720px,100%)}
-.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen video,.screen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* full screen: the whole picture at its own shape (cover would crop a tall video to the screen's shape) */
+.screen video:fullscreen{object-fit:contain}
+.screen video:-webkit-full-screen{object-fit:contain}
+.screen canvas{pointer-events:none}.screen canvas[hidden]{display:none}
 .screen video.alt{opacity:0;pointer-events:none}
 .badge{position:absolute;left:8px;top:8px;font:600 11px var(--mono);padding:3px 7px;border-radius:6px;background:var(--slot);color:#fff;opacity:0;transition:opacity .1s;pointer-events:none}
 .ctrl{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px 0 18px;font:500 12px var(--mono);color:var(--muted)}
@@ -203,7 +212,7 @@ const DUR = CFG.duration || Math.max(...CFG.spans.map(s => s.b));
 const pct = t => (t / DUR * 100) + "%";
 const FPS = CFG.fps || 30, frameOf = t => Math.floor(t * FPS + 1e-6);
 // Seek to the middle of a frame, so every browser shows that exact frame.
-const seekFrame = f => { run++; main.currentTime = Math.min(DUR - 0.5 / FPS, Math.max(0, (f + 0.5) / FPS)); sync(true); };
+const seekFrame = f => { run++; main.currentTime = goal = Math.min(DUR - 0.5 / FPS, Math.max(0, (f + 0.5) / FPS)); sync(true); };
 const screen = $("screen"), track = $("track"), lane = $("lane"), head = $("head"), badge = $("badge"), tc = $("tc"), play = $("play");
 
 $("title").append(CFG.title, " ", el("span", null, "· " + CFG.hint));
@@ -214,19 +223,50 @@ screen.style.aspectRatio = `${aw}/${ah}`; if (aw > ah) screen.classList.add("wid
 // One <video> per entry: the base carries the sound and the controls; alternates sit on top, muted and click-through.
 const V = {};
 Object.entries(CFG.videos).forEach(([key, cfg]) => {
+  if (CFG.edits && key !== BASE) return;
   const v = document.createElement("video");
   v.playsInline = true; v.preload = "auto";
   if (key === BASE) v.controls = true; else { v.muted = true; v.className = "alt"; }
   screen.insertBefore(v, badge);
+  if (CFG.edits) { V[key] = {v, start: 0, audio: false}; return; } // whole edits load below
   // load every video whole (blob URL) so every seek and swap is instant, whatever the host supports
   fetch(cfg.src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = cfg.src; });
   V[key] = {v, start: cfg.start || 0, audio: !!cfg.audio};
 });
 const main = V[BASE].v;
+// Whole edits (optional "edits"): one finished video per combination of picks, {"slots": ["Q3","Q4"], "src": {"0-0": "...", "1-0": "..."}}.
+// A pick changes which file the one player holds, while it is paused, and then plays it as is. So the piece always plays
+// as one edited video: no second video, no handover of picture or sound at a slot's edges.
+const ED = CFG.edits, edits = new Map(), still = document.createElement("canvas");
+let onEdit = null, swap = 0, goal = 0; // the edit in the player, the latest swap, and where it should land
+if (ED) { still.className = "alt still"; still.hidden = true; screen.insertBefore(still, badge); }
+const editKey = () => ED.slots.map(id => pick[id]).join("-");
+function getEdit(k) { // each file is fetched whole, once
+  if (!edits.has(k)) edits.set(k, fetch(ED.src[k]).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => URL.createObjectURL(b)).catch(() => ED.src[k]));
+  return edits.get(k);
+}
+const once = (v, ev, ms) => new Promise(r => { const f = () => { clearTimeout(id); v.removeEventListener(ev, f); r(); }, id = setTimeout(f, ms); v.addEventListener(ev, f); });
+// Put the edit for the current picks in the player at a time. The frame on screen stays there until the new one is painted.
+// Every call cancels the one before it, so a file that arrives late never replaces a newer pick.
+async function useEdit(at) {
+  const me = ++swap, k = editKey(); goal = at; main.pause();
+  if (k === onEdit) { still.hidden = true; play.textContent = "Play"; return true; }
+  if (main.videoWidth && still.hidden) { still.width = main.videoWidth; still.height = main.videoHeight; still.getContext("2d").drawImage(main, 0, 0); still.hidden = false; }
+  const wait = setTimeout(() => { if (me === swap) play.textContent = "Loading"; }, 250), url = await getEdit(k);
+  clearTimeout(wait); if (me !== swap) return false;
+  const loaded = once(main, "loadeddata", 2500); onEdit = null; main.src = url; await loaded;
+  if (me !== swap) return false;
+  if (Math.abs(main.currentTime - goal) > 1e-3) { const there = once(main, "seeked", 4000); main.currentTime = goal; await there; }
+  await new Promise(r => main.requestVideoFrameCallback ? (main.requestVideoFrameCallback(r), setTimeout(r, 120)) : requestAnimationFrame(() => requestAnimationFrame(r)));
+  if (me !== swap) return false;
+  onEdit = k; still.hidden = true; play.textContent = "Play"; return true;
+}
 // Play from a time once every video it needs is ready there. A newer play, seek or scrub (run) cancels the wait.
 let run = 0;
 async function playFrom(at) {
-  const me = ++run; main.pause(); main.currentTime = at; sync("cue"); // re-seek the alternates too: resumed without it they start off
+  const me = ++run; main.pause();
+  if (ED && !(await useEdit(at)) || me !== run) return;
+  main.currentTime = at; sync("cue"); // re-seek the alternates too: resumed without it they start off
   const ready = ([k, {v}]) => (k !== BASE && !needed(k, at)) || (v.readyState >= 3 && !v.seeking);
   for (let i = 0; i < 100 && me === run && !Object.entries(V).every(ready); i++) await new Promise(r => setTimeout(r, 20));
   if (me === run) main.play().catch(() => {});
@@ -261,7 +301,7 @@ addEventListener("keydown", e => {
 });
 function setPick(sl, i, replay) {
   pick[sl.id] = i; optsOf[sl.id].querySelectorAll("button.opt").forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false"));
-  if (replay) playFrom(Math.max(0, sl.a - LEAD)); else sync(true);
+  if (replay) playFrom(Math.max(0, sl.a - LEAD)); else if (ED) useEdit(main.currentTime).then(() => sync(true)); else sync(true);
 }
 CFG.slots.forEach(sl => {
   pick[sl.id] = sl.decided ? sl.decided.option : (sl.rec ?? 0);
@@ -275,7 +315,7 @@ CFG.slots.forEach(sl => {
     if (sl.decided.record) { const a = el("a", null, "record"); a.href = sl.decided.record; s.append(" · ", a); }
     o.append(s);
   }
-  sl.options.forEach((opt, i) => {
+  if (!ED || ED.slots.includes(sl.id)) sl.options.forEach((opt, i) => { // a settled slot outside the edits shows its stamp only
     const b = el("button", "opt"); b.type = "button"; b.id = `${sl.id}-${LETTERS[i]}`;
     b.setAttribute("aria-pressed", i === pick[sl.id] ? "true" : "false");
     b.append(el("span", "k", LETTERS[i]), opt.label);
@@ -329,7 +369,7 @@ const clean = d => ({n: +d.n || 0, t: +d.t || 0, x: +d.x || 0, y: +d.y || 0, seg
 function drawMarks() {
   dots.forEach(d => d.remove()); dots.clear(); track.querySelectorAll(".pin").forEach(p => p.remove());
   const box = $("marks"); box.replaceChildren();
-  const go = m => { run++; main.pause(); main.currentTime = m.t; sync(true); };
+  const go = m => { run++; main.pause(); main.currentTime = goal = m.t; sync(true); };
   live().forEach(m => {
     const id = "M" + m.n, d = el("span", "dot", id); d.style.left = m.x * 100 + "%"; d.style.top = m.y * 100 + "%"; d.hidden = true; screen.append(d); dots.set(id, d);
     const p = el("button", "pin", id); p.type = "button"; p.style.left = pct(m.t); p.title = says(m); p.addEventListener("click", e => { e.stopPropagation(); go(m); }); track.append(p);
@@ -433,9 +473,14 @@ if (CUT) (async () => {
   }, () => {});
 })();
 
+if (ED) (async () => { // the recommended edit first, then the rest one by one, ready before they are picked
+  await useEdit(0); sync(true);
+  for (const k of Object.keys(ED.src)) await getEdit(k);
+  document.body.dataset.ready = "1";
+})();
 function shownKey(t) {
   const sl = CFG.slots.find(s => t >= s.a && t < s.b);
-  return sl ? [sl, sl.options[pick[sl.id]].video] : [null, BASE];
+  return sl ? [sl, ED ? BASE : sl.options[pick[sl.id]].video] : [null, BASE];
 }
 // An alternate is needed while it shows and for the 1.5 s before, so it is already running when its slot starts.
 const needed = (k, t) => CFG.slots.some(s => t < s.b && t > s.a - 1.5 && s.options[pick[s.id]].video === k);

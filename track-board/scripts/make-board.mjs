@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 const TEMPLATE = join(import.meta.dirname, "..", "assets", "track-template.html");
 const OPEN = '<script type="application/json" id="board">';
 const MAX_BYTES = 15_000_000; // an Artifact's per-file limit
+const MAX_TOTAL = 64_000_000; // and per publish
 const EPS = 1e-3;
 
 const args = process.argv.slice(2);
@@ -100,6 +101,24 @@ for (const [key, v] of Object.entries(videos)) {
 if (!baseKey || !videos[baseKey]) fail(`no base video (videos.${baseKey ?? "<base>"}): there is no render of the whole piece; ${NO_RENDER}`);
 const base = P[baseKey];
 
+// 9. Whole edits: one finished video for every combination of picks, each the base's length and frame rate.
+if (cfg.edits != null) {
+  const E = cfg.edits, by = Object.fromEntries((cfg.slots ?? []).map(s => [s.id, s])), ids = Array.isArray(E.slots) ? E.slots : [];
+  if (!ids.length || ids.some(id => !by[id])) fail("edits.slots must list slot ids");
+  else {
+    const want = ids.reduce((all, id) => all.flatMap(k => by[id].options.map((_, i) => [...k, i])), [[]]).map(k => k.join("-"));
+    for (const s of cfg.slots) if (!s.decided && !ids.includes(s.id)) fail(`slot ${s.id} is open but not in edits.slots: a pick there would change nothing`);
+    for (const k of want) if (!E.src?.[k]) fail(`edits.src has no video for the picks ${k}`);
+    for (const k of Object.keys(E.src ?? {})) if (!want.includes(k)) fail(`edits.src.${k} isn't a combination of picks in ${ids.join(", ")}`);
+    if (Object.keys(videos).length > 1) warn("with edits only the base in videos is used");
+    for (const [k, src] of Object.entries(E.src ?? {})) {
+      const abs = file(src, `edits.src.${k}`), p = abs && probe(abs);
+      if (abs && !p) fail(`edits.src.${k} has no readable video stream`);
+      if (p && base && (Math.abs(p.dur - base.dur) > 1 / base.fps + EPS || Math.abs(p.fps - base.fps) > 0.01)) fail(`edits.src.${k} runs ${p.dur.toFixed(3)} s at ${p.fps} fps vs the base's ${base.dur.toFixed(3)} s at ${base.fps}`);
+    }
+  }
+}
+
 // 5. Spans: in order, touching, from 0 to the end of the piece.
 const spans = Array.isArray(cfg.spans) ? cfg.spans : [];
 if (!spans.length) fail("spans is empty: list the piece's segments in order");
@@ -149,6 +168,7 @@ slots.forEach((sl, i) => {
   if (!Number.isInteger(sl.rec) || sl.rec < 0 || sl.rec >= opts.length) fail(`${at} rec is ${sl.rec}; it must mark one of its ${opts.length} options (0–${opts.length - 1})`);
   if (sl.decided != null && (!Number.isInteger(sl.decided.option) || sl.decided.option < 0 || sl.decided.option >= opts.length)) fail(`${at} decided.option is ${sl.decided.option}, not one of its options`);
   opts.forEach((o, j) => {
+    if (cfg.edits != null && o.video == null) return; // whole edits: the picks choose the file
     const v = videos[o.video], p = P[o.video];
     if (!v) return fail(`${at} option ${j} names video "${o.video}", which isn't in videos`);
     used.add(o.video);
@@ -181,6 +201,8 @@ if (cfg.cutdown != null) {
     if (!c.why) warn(`cutdown.cuts ${c.id} has no "why": say what dropping it costs or saves`);
   });
 }
+const total = [...files].reduce((n, f) => n + statSync(join(root, f)).size, 0);
+if (total > MAX_TOTAL) warn(`the media is ${(total / 1e6).toFixed(0)} MB; one Artifact publish takes 64 MB, so encode smaller or publish it in parts`);
 done();
 
 // Build: the template byte for byte, with only the JSON block and the <title> replaced.
@@ -188,7 +210,7 @@ const short = String(cfg.title ?? "").split(" · ")[0].trim();
 const title = (cfg.boardTitle ?? (/board$/i.test(short) ? short : `${short} Track Board`)).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const words = title.split(/\s+/).length;
 if (words < 2 || words > 4) console.error(`warn: <title> "${title}" is ${words} words; set "boardTitle" to two to four words`);
-if (check) { console.log(`ok: ${jsonPath} passes (${Object.keys(videos).length} videos, ${slots.length} slots${cfg.cutdown ? `, ${cfg.cutdown.cuts.length} cuts` : ""}, ${end} s)`); process.exit(0); }
+if (check) { console.log(`ok: ${jsonPath} passes (${Object.keys(videos).length} videos, ${slots.length} slots${cfg.edits ? `, ${Object.keys(cfg.edits.src).length} whole edits` : ""}${cfg.cutdown ? `, ${cfg.cutdown.cuts.length} cuts` : ""}, ${end} s)`); process.exit(0); }
 
 const i0 = template.indexOf(OPEN) + OPEN.length, i1 = template.indexOf("</script>", i0);
 if (base && cfg.fps == null) cfg.fps = Math.round(base.fps * 1000) / 1000; // the page steps and scrubs frame by frame
