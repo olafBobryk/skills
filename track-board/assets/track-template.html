@@ -1,0 +1,515 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Track Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<!--
+  Track board template (track-board skill, composed on decision-board).
+  The whole piece plays on a track of its segments; each open decision is a blue slot on the track with A/B/C...
+  toggles that swap that stretch of the video in place. Almost nothing sits outside the track.
+  Don't edit this file: write the JSON block below (id="board") as board.json and build the page with
+  scripts/make-board.mjs, which checks the material and refuses a board that isn't real. The script below builds the page.
+
+  Material (see SKILL.md, "Render the options"):
+  - videos.<base>: the whole piece with the recommended (or current) option in every slot. It carries the sound.
+  - every other video is an alternate, played muted and in sync on top of the base, shown only inside a slot whose
+    picked option names it. Two ways to make one:
+      1. one alternate render per option set: a full-length render with option B in every slot (another with C...),
+         same length and frame timing as the base; "start" is 0 (default).
+      2. a per-slot clip: just that slot's stretch (with a second of handle either side if you like); "start" is the
+         timeline time, in seconds, at which the clip's first frame sits.
+    "audio": true on a video when the option itself is sound (SFX, music, voice): inside its slot the base is muted
+    and that video plays unmuted.
+  - fps: leave it out; make-board fills it from the base render so scrubbing and arrow keys step whole frames.
+  - spans: the piece's segments in order (name, a = in, b = out, in seconds; thumb = one still per segment).
+  - slots: one per open decision. id = the decision-board search code (R1-Q1...); a/b = the slot's in/out points;
+    options[i].video = which video plays that option; rec = index of our recommendation (green dot);
+    decided = {"option": i, "date": "...", "record": "link"} once the answer is recorded (stamps the slot).
+    question / why / sources / options[i].changes feed the collapsed notes under the track (decision-board parts 2-4).
+  cutdown (optional, the cutting-down mode): {"hint": "...", "script": [{"text", "a", "b", "cut"?}, ...], "cuts": [{"id", "why"}]}.
+    script = the spoken script in order, one part per phrase or line with its a/b on the timeline; a part with "cut": "C1"
+    is highlighted as something that could go. Clicking it drops it: playback then skips its a-b, so the piece plays as
+    the shorter cut, and the track hatches the gap. Every part of one cut id drops together. Choices are stored in the
+    page's "cuts" collection ({removed: true|false} per id), else in this browser with a Copy button. With cutdown, slots
+    may be empty.
+  Markers need nothing in the JSON: a click on the video drops M1, M2... at that time and spot. A published page that
+  declares the db capability keeps them in its "markers" collection, where the agent reads them; anywhere else they stay
+  in this browser and "Copy" hands them over.
+  Every placeholder below must be replaced; the template's media paths don't exist.
+-->
+<script type="application/json" id="board">
+{
+  "title": "Project name · preview 1",
+  "hint": "toggle each blue slot; the video swaps that stretch in place",
+  "aspect": "9/16",
+  "lead": 1.0,
+  "base": "base",
+  "videos": {
+    "base":  {"src": "media/base.mp4"},
+    "set-b": {"src": "media/set-b.mp4"},
+    "q2-c":  {"src": "media/q2-c.mp4", "start": 9.0}
+  },
+  "spans": [
+    {"name": "Hook",     "a": 0,   "b": 3.0,  "thumb": "media/t00.jpg"},
+    {"name": "Problem",  "a": 3.0, "b": 9.0,  "thumb": "media/t01.jpg"},
+    {"name": "Demo",     "a": 9.0, "b": 15.0, "thumb": "media/t02.jpg"},
+    {"name": "CTA",      "a": 15.0,"b": 20.0, "thumb": "media/t03.jpg"}
+  ],
+  "slots": [
+    {
+      "id": "R1-Q1", "a": 0, "b": 3.0, "rec": 0, "decided": null,
+      "question": "Which hook opens the piece?",
+      "why": "Our recommendation in one or two sentences. It is not a selection: the answer in chat decides.",
+      "options": [
+        {"label": "Option A name", "video": "base",  "changes": "What the viewer gets, the trade-off, what it sets off."},
+        {"label": "Option B name", "video": "set-b", "changes": "What the viewer gets, the trade-off, what it sets off."}
+      ],
+      "sources": [
+        {"quote": "The line from the brief, the client or an earlier decision that bears on this.", "cite": "Source, date, channel", "href": "#"}
+      ]
+    },
+    {
+      "id": "R1-Q2", "a": 9.0, "b": 15.0, "rec": 1, "decided": null,
+      "question": "How does the demo run?",
+      "why": "Why this option, in one or two sentences.",
+      "options": [
+        {"label": "Option A name", "video": "base",  "changes": "..."},
+        {"label": "Option B name", "video": "set-b", "changes": "..."},
+        {"label": "Option C name", "video": "q2-c",  "changes": "..."}
+      ],
+      "sources": [
+        {"quote": "...", "cite": "...", "href": "#"}
+      ]
+    }
+  ],
+  "foot": "voice is the base render's in every option · full files: where the previews live"
+}
+</script>
+<style>
+/* Layout: the video preview on top, the timeline track under it; the open slots on the track carry A/B/C toggles that
+   swap that stretch of the video in place. Almost nothing outside the track: one title line, play, the notes fold. */
+:root{
+  --bg:#f3f2ee; --panel:#ffffff; --ink:#17181c; --muted:#6a6c74; --line:#dcdad3;
+  --slot:#1d45e0; --slot-soft:rgba(29,69,224,.12); --rec:#2f7a4d; --rec-soft:rgba(47,122,77,.12); --head:#e0362c; --mark:#ffc531;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101114;--panel:#191b20;--ink:#eceef2;--muted:#9a9ea8;--line:#2c2f36;--slot:#6f8dff;--slot-soft:rgba(111,141,255,.16);--rec:#5fbf86;--rec-soft:rgba(95,191,134,.16);--head:#ff5a4f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101114;--panel:#191b20;--ink:#eceef2;--muted:#9a9ea8;--line:#2c2f36;--slot:#6f8dff;--slot-soft:rgba(111,141,255,.16);--rec:#5fbf86;--rec-soft:rgba(95,191,134,.16);--head:#ff5a4f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font)}
+a{color:var(--slot)}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:15px;font-weight:600;margin:0 0 14px;letter-spacing:.01em}
+h1 span{color:var(--muted);font-weight:400}
+.stage{display:flex;justify-content:center}
+.screen{position:relative;width:min(300px,70vw);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line)}
+.screen.wide{width:min(720px,100%)}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen video.alt{opacity:0;pointer-events:none}
+.badge{position:absolute;left:8px;top:8px;font:600 11px var(--mono);padding:3px 7px;border-radius:6px;background:var(--slot);color:#fff;opacity:0;transition:opacity .1s;pointer-events:none}
+.ctrl{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px 0 18px;font:500 12px var(--mono);color:var(--muted)}
+.ctrl button{font:600 13px var(--font);padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctrl button:focus-visible,.opt:focus-visible,.seg:focus-visible{outline:2px solid var(--slot);outline-offset:2px}
+.trackwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px}
+.track{--top:92px;position:relative;min-width:1060px;height:calc(var(--top) + 182px)}
+.lane{position:absolute;left:0;right:0;top:var(--top);height:128px;display:flex}
+.track.scrub,.track.scrub *{cursor:ew-resize!important;user-select:none}
+.seg{position:relative;height:100%;border:0;border-right:1px solid var(--bg);padding:0;overflow:hidden;background:#000;cursor:pointer;flex:none}
+.seg img{height:100%;width:auto;display:block;opacity:.92}
+.seg .nm{position:absolute;left:4px;bottom:3px;font:600 10px var(--font);color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+.slot{position:absolute;top:0;height:calc(var(--top) + 136px);border:2px solid var(--slot);border-radius:8px;background:var(--slot-soft);pointer-events:none}
+.slot.done{border-color:var(--rec);background:var(--rec-soft)}
+.slot .opts{position:absolute;left:-2px;top:-2px;display:flex;flex-direction:column;gap:4px;padding:6px;width:max-content;z-index:1}
+.slot .opt{pointer-events:auto}
+.slot.end .opts{left:auto;right:-2px;align-items:flex-end}
+.slot .q{font:700 11px var(--mono);color:var(--slot);background:var(--panel);border-radius:4px;padding:0 3px;margin:0 0 1px -3px;align-self:flex-start;white-space:nowrap}
+.slot.end .q{align-self:flex-end;margin-right:-3px}
+.slot.done .q{color:var(--rec)}
+.opt{display:flex;align-items:center;gap:6px;font:500 12px var(--font);text-align:left;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.opt[aria-pressed="true"]{border-color:var(--slot);box-shadow:inset 0 0 0 1px var(--slot)}
+.opt .k{font:700 11px var(--mono);color:var(--slot)}
+.opt .r{width:7px;height:7px;border-radius:9px;background:var(--rec);flex:none}
+.opt .d{font:700 10px var(--mono);color:var(--rec);text-transform:uppercase}
+.ruler{position:absolute;left:0;right:0;top:calc(var(--top) + 134px);height:22px;font:500 10px var(--mono);color:var(--muted)}
+.ruler span{position:absolute;transform:translateX(-50%)}
+.head{position:absolute;top:calc(var(--top) - 8px);bottom:44px;width:2px;background:var(--head);pointer-events:none}
+.tap{position:absolute;inset:0 0 56px;cursor:crosshair;touch-action:manipulation}
+.dot{position:absolute;transform:translate(-50%,-50%);font:700 11px var(--mono);line-height:1;padding:5px 7px;border-radius:99px;background:var(--mark);color:#17181c;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.pin{position:absolute;top:calc(var(--top) + 158px);transform:translateX(-50%);font:700 11px var(--mono);line-height:1;padding:5px 7px;border:0;border-radius:99px;background:var(--mark);color:#17181c;cursor:pointer}
+.marks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.mk{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+.marks button{font:500 12px var(--font);min-height:32px;padding:4px 9px;border:0;background:none;color:var(--ink);cursor:pointer}
+.marks b{font:700 12px var(--mono)}
+.marks .x{color:var(--muted);border-left:1px solid var(--line)}
+.marks .keys{margin-left:auto;font:500 11px var(--mono);color:var(--muted)}
+.marks .copy{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.pin:focus-visible,.marks button:focus-visible{outline:2px solid var(--slot);outline-offset:-2px}
+.foot{margin-top:10px;font-size:12px;color:var(--muted)}
+.foot .r{display:inline-block;width:7px;height:7px;border-radius:9px;background:var(--rec);margin-right:4px}
+details.notes{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+details.notes summary{cursor:pointer;color:var(--muted);font-weight:500}
+.note{margin-top:14px;max-width:760px}
+.note h2{font-size:14px;margin:0 0 4px;font-weight:600}
+.note h2 .code{font:600 12px var(--mono);color:var(--slot);margin-right:6px}
+.note p{margin:0 0 6px}
+.note ul{margin:4px 0 8px;padding-left:18px}
+.note q{quotes:"\201C" "\201D"}
+.note .cite{color:var(--muted);font-size:12px}
+.note .rec{color:var(--rec);font-weight:600}
+/* Cutting-down mode: the script with the parts that could go; a dropped part is skipped in playback and hatched on the track. */
+:root{--cut:#a86f00;--cut-soft:rgba(255,197,49,.30)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cut:#ffc531;--cut-soft:rgba(255,197,49,.18)}}
+:root[data-theme="dark"]{--cut:#ffc531;--cut-soft:rgba(255,197,49,.18)}
+.cutdown{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px}
+.cutdown h2{font-size:14px;margin:0 0 4px;font-weight:600}
+.cutdown .sum{font:500 12px var(--mono);color:var(--muted)}
+.cutdown .hint{margin:0 0 8px;color:var(--muted);font-size:12px}
+.script{margin:0;font-size:15px;line-height:1.95;max-width:780px}
+.script .part{font:inherit;color:inherit;border:0;background:none;padding:1px 2px;border-radius:4px;cursor:pointer;text-align:left}
+.script .cut{background:var(--cut-soft);box-shadow:inset 0 -2px 0 var(--cut)}
+.script .cut[aria-pressed="true"]{background:none;box-shadow:none;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--head)}
+.script .cid{font:700 10px var(--mono);color:var(--cut);margin-right:3px;vertical-align:2px}
+.script .now{outline:2px solid var(--head);outline-offset:1px}
+.script .part:focus-visible{outline:2px solid var(--slot)}
+.cutdown .why{margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--muted)}
+.cutdown .copy{margin-top:8px;font:500 12px var(--font);min-height:32px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.cutzone{position:absolute;top:var(--top);height:128px;background:repeating-linear-gradient(45deg,rgba(224,54,44,.65) 0 6px,rgba(0,0,0,.5) 6px 12px);pointer-events:none}
+@media (prefers-reduced-motion: reduce){.badge{transition:none}}
+</style>
+
+<div class="wrap">
+  <h1 id="title"></h1>
+  <div class="stage"><div class="screen" id="screen"><span class="badge" id="badge"></span><div class="tap" id="tap"></div></div></div>
+  <div class="ctrl"><button id="play" type="button">Play</button><span id="tc">0.00 s</span></div>
+  <div class="trackwrap"><div class="track" id="track">
+    <div class="lane" id="lane"></div>
+    <div class="ruler" id="ruler"></div>
+    <div class="head" id="head"></div>
+  </div></div>
+  <div class="marks" id="marks"></div>
+  <section class="cutdown" id="cutdown" hidden></section>
+  <p class="foot" id="foot"><span class="r"></span>our pick</p>
+  <details class="notes"><summary>Sources, what each option changes, and why we recommend it</summary><div id="notes"></div></details>
+</div>
+
+<script>
+const CFG = JSON.parse(document.getElementById("board").textContent);
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const LETTERS = "ABCDEFGHIJ", LEAD = CFG.lead ?? 1.0;
+const BASE = CFG.base || Object.keys(CFG.videos)[0];
+const DUR = CFG.duration || Math.max(...CFG.spans.map(s => s.b));
+const pct = t => (t / DUR * 100) + "%";
+const FPS = CFG.fps || 30, frameOf = t => Math.floor(t * FPS + 1e-6);
+// Seek to the middle of a frame, so every browser shows that exact frame.
+const seekFrame = f => { run++; main.currentTime = Math.min(DUR - 0.5 / FPS, Math.max(0, (f + 0.5) / FPS)); sync(true); };
+const screen = $("screen"), track = $("track"), lane = $("lane"), head = $("head"), badge = $("badge"), tc = $("tc"), play = $("play");
+
+$("title").append(CFG.title, " ", el("span", null, "· " + CFG.hint));
+if (CFG.foot) $("foot").append(" · " + CFG.foot);
+const [aw, ah] = (CFG.aspect || "9/16").split("/").map(Number);
+screen.style.aspectRatio = `${aw}/${ah}`; if (aw > ah) screen.classList.add("wide");
+
+// One <video> per entry: the base carries the sound and the controls; alternates sit on top, muted and click-through.
+const V = {};
+Object.entries(CFG.videos).forEach(([key, cfg]) => {
+  const v = document.createElement("video");
+  v.playsInline = true; v.preload = "auto";
+  if (key === BASE) v.controls = true; else { v.muted = true; v.className = "alt"; }
+  screen.insertBefore(v, badge);
+  // load every video whole (blob URL) so every seek and swap is instant, whatever the host supports
+  fetch(cfg.src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = cfg.src; });
+  V[key] = {v, start: cfg.start || 0, audio: !!cfg.audio};
+});
+const main = V[BASE].v;
+// Play from a time once every video it needs is ready there. A newer play, seek or scrub (run) cancels the wait.
+let run = 0;
+async function playFrom(at) {
+  const me = ++run; main.pause(); main.currentTime = at; sync("cue"); // re-seek the alternates too: resumed without it they start off
+  const ready = ([k, {v}]) => (k !== BASE && !needed(k, at)) || (v.readyState >= 3 && !v.seeking);
+  for (let i = 0; i < 100 && me === run && !Object.entries(V).every(ready); i++) await new Promise(r => setTimeout(r, 20));
+  if (me === run) main.play().catch(() => {});
+}
+// Safari only plays a video with sound outside a click if a click has started it once before, and iOS loads none until then.
+let unlocked = false;
+const unlock = () => { if (unlocked) return; unlocked = true; Object.values(V).forEach(({v}) => { if (v.paused) { v.play().catch(() => {}); v.pause(); } }); };
+addEventListener("click", unlock, true); addEventListener("keydown", unlock, true);
+
+CFG.spans.forEach(s => {
+  const d = el("button", "seg"); d.type = "button"; d.style.width = pct(s.b - s.a); d.title = `${s.name} · ${s.a.toFixed(2)} s`;
+  if (s.thumb) { const i = el("img"); i.src = s.thumb; i.alt = ""; d.append(i); }
+  d.append(el("span", "nm", s.name));
+  d.addEventListener("click", e => { if (!e.detail) seekFrame(frameOf(s.a)); }); // keyboard only: a pointer scrubs (below)
+  lane.append(d);
+});
+const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find(x => DUR / x <= 16) || 300;
+for (let t = 0; t <= DUR + 1e-6; t += step) $("ruler").append(Object.assign(el("span", null, (+t.toFixed(1)) + "s"), {style: `left:${pct(t)}`}));
+
+const pick = {}, optsOf = {};
+// History: every marker dropped or removed and every option picked can be undone (Ctrl/Cmd+Z) and redone (Shift+Ctrl/Cmd+Z, Ctrl+Y).
+const past = [], future = [];
+function record(undo, redo) { past.push({undo, redo}); future.length = 0; }
+function stepHistory(back) {
+  const from = back ? past : future, to = back ? future : past, h = from.pop();
+  if (!h) return; (back ? h.undo : h.redo)(); to.push(h);
+}
+addEventListener("keydown", e => {
+  if (!(e.metaKey || e.ctrlKey) || e.altKey || e.target.closest?.("input,textarea,[contenteditable]")) return;
+  const k = e.key.toLowerCase();
+  if (k === "z") { e.preventDefault(); stepHistory(!e.shiftKey); } else if (k === "y" && e.ctrlKey) { e.preventDefault(); stepHistory(false); }
+});
+function setPick(sl, i, replay) {
+  pick[sl.id] = i; optsOf[sl.id].querySelectorAll("button.opt").forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false"));
+  if (replay) playFrom(Math.max(0, sl.a - LEAD)); else sync(true);
+}
+CFG.slots.forEach(sl => {
+  pick[sl.id] = sl.decided ? sl.decided.option : (sl.rec ?? 0);
+  const d = el("div", "slot" + (sl.decided ? " done" : ""));
+  d.style.left = pct(sl.a); d.style.width = pct(sl.b - sl.a);
+  const o = el("div", "opts"); optsOf[sl.id] = o; o.setAttribute("role", "group"); o.setAttribute("aria-label", `${sl.id} ${sl.question || ""}`);
+  o.append(el("span", "q", sl.id));
+  if (sl.decided) {
+    const s = el("span", "opt"); s.style.cursor = "default";
+    s.append(el("span", "d", "Decided"), `${LETTERS[sl.decided.option]}, ${sl.decided.date}`);
+    if (sl.decided.record) { const a = el("a", null, "record"); a.href = sl.decided.record; s.append(" · ", a); }
+    o.append(s);
+  }
+  sl.options.forEach((opt, i) => {
+    const b = el("button", "opt"); b.type = "button"; b.id = `${sl.id}-${LETTERS[i]}`;
+    b.setAttribute("aria-pressed", i === pick[sl.id] ? "true" : "false");
+    b.append(el("span", "k", LETTERS[i]), opt.label);
+    if (i === sl.rec) { const r = el("span", "r"); r.title = "our pick"; b.append(r); }
+    b.addEventListener("click", () => {
+      const was = pick[sl.id];
+      if (was !== i) record(() => setPick(sl, was, true), () => setPick(sl, i, true));
+      setPick(sl, i, true);
+    });
+    o.append(b);
+  });
+  d.append(o); track.append(d);
+
+  // Notes: decision-board parts 2-4, folded away under the track.
+  const n = el("section", "note"); n.id = sl.id + ".notes";
+  const h = el("h2"); h.append(el("span", "code", sl.id), sl.question || ""); n.append(h);
+  if (sl.why) { const p = el("p"); p.append(el("span", "rec", `Our recommendation: ${LETTERS[sl.rec ?? 0]}. `), sl.why); n.append(p); }
+  const ul = el("ul"); sl.options.forEach((opt, i) => ul.append(el("li", null, `${LETTERS[i]} · ${opt.label}: ${opt.changes || ""}`))); n.append(ul);
+  if (sl.sources?.length) {
+    const sul = el("ul"); sl.sources.forEach(s => { const li = el("li"); li.append(el("q", null, s.quote), " ");
+      const c = el("span", "cite", s.cite || ""); if (s.href) { const a = el("a", null, "link"); a.href = s.href; c.append(" · ", a); } li.append(c); sul.append(li); });
+    n.append(sul);
+  }
+  $("notes").append(n);
+});
+
+// The option boxes never overlap, however narrow the slots: a box that would cover another moves to a row below it, and one
+// that would run past the end of the track hangs from its slot's right edge.
+function placeBoxes() {
+  const rows = [], W = track.clientWidth, boxes = CFG.slots.map(sl => {
+    const o = optsOf[sl.id], w = o.offsetWidth, left = sl.a / DUR * W, end = left + w > W, x = end ? sl.b / DUR * W - w : left;
+    o.parentNode.classList.toggle("end", end);
+    let i = rows.findIndex(r => r.every(q => x >= q.x + q.w + 4 || q.x >= x + w + 4)); if (i < 0) i = rows.push([]) - 1;
+    rows[i].push({x, w, h: o.offsetHeight}); return [o, i];
+  });
+  const tops = []; let y = 0; rows.forEach(r => { tops.push(y); y += Math.max(...r.map(q => q.h)); });
+  boxes.forEach(([o, i]) => { o.style.top = tops[i] - 2 + "px"; });
+  track.style.setProperty("--top", Math.max(92, y + 4) + "px");
+}
+placeBoxes(); addEventListener("resize", placeBoxes);
+{ const seen = new ResizeObserver(placeBoxes); Object.values(optsOf).forEach(o => seen.observe(o)); } // fonts loading, page shown later
+
+// Markers: a click on the video drops an id (M1, M2...) to name in chat. It records when, where and which option showed.
+// Ids are never reused: a removed marker stays stored as removed.
+const marks = new Map(), dots = new Map(), KEY = "track-board:" + CFG.title;
+let db = null, ready = false, note = "";
+const where = m => ["upper", "middle", "lower"][Math.min(2, Math.floor(m.y * 3))] + " " + ["left", "centre", "right"][Math.min(2, Math.floor(m.x * 3))];
+const says = m => [`${m.t.toFixed(2)} s`, m.segment, where(m), m.option].filter(Boolean).join(" · ");
+const live = () => [...marks.values()].filter(m => !m.removed).sort((p, q) => p.n - q.n);
+const clean = d => ({n: +d.n || 0, t: +d.t || 0, x: +d.x || 0, y: +d.y || 0, segment: String(d.segment ?? ""), option: String(d.option ?? ""), removed: !!d.removed});
+function drawMarks() {
+  dots.forEach(d => d.remove()); dots.clear(); track.querySelectorAll(".pin").forEach(p => p.remove());
+  const box = $("marks"); box.replaceChildren();
+  const go = m => { run++; main.pause(); main.currentTime = m.t; sync(true); };
+  live().forEach(m => {
+    const id = "M" + m.n, d = el("span", "dot", id); d.style.left = m.x * 100 + "%"; d.style.top = m.y * 100 + "%"; d.hidden = true; screen.append(d); dots.set(id, d);
+    const p = el("button", "pin", id); p.type = "button"; p.style.left = pct(m.t); p.title = says(m); p.addEventListener("click", e => { e.stopPropagation(); go(m); }); track.append(p);
+    const c = el("span", "mk"), a = el("button"), x = el("button", "x", "×"); a.type = x.type = "button";
+    a.append(el("b", null, id), " " + says(m)); a.addEventListener("click", () => go(m));
+    x.setAttribute("aria-label", "Remove " + id); x.addEventListener("click", () => { record(() => save({...m, removed: false}), () => save({...m, removed: true})); save({...m, removed: true}); });
+    c.append(a, x); box.append(c);
+  });
+  if (live().length) {
+    const c = el("button", "copy", "Copy"); c.type = "button"; box.append(c);
+    c.addEventListener("click", () => navigator.clipboard.writeText(live().map(m => `M${m.n}: ${says(m)}`).join("\n")).then(() => { c.textContent = "Copied"; }, () => { c.textContent = "Couldn't copy"; }));
+  } else if (ready) box.append("Click the video to drop a marker, then name it in chat (\"at M1, …\").");
+  if (ready) box.append(el("span", "keys", `${/Mac|iP/.test(navigator.platform) ? "⌘Z" : "Ctrl+Z"} undoes a marker or a pick`));
+  if (!ready) box.append("Loading markers…"); else if (note) box.append(note);
+}
+function save(m) {
+  marks.set("M" + m.n, m); drawMarks();
+  if (!db) { try { localStorage.setItem(KEY, JSON.stringify([...marks.values()])); } catch {} return; }
+  db.doc("markers/M" + m.n).set(m).catch(() => { note = `M${m.n} couldn't be saved: use Copy.`; drawMarks(); });
+}
+$("tap").addEventListener("click", e => {
+  if (!ready) return;
+  main.pause();
+  const r = screen.getBoundingClientRect(), t = main.currentTime, [sl] = shownKey(t);
+  const m = {n: Math.max(0, ...[...marks.values()].map(m => m.n)) + 1, t: +t.toFixed(3), x: +((e.clientX - r.left) / r.width).toFixed(4), y: +((e.clientY - r.top) / r.height).toFixed(4),
+    segment: CFG.spans.find(s => t >= s.a && t < s.b)?.name || "", option: sl ? `${sl.id} ${LETTERS[pick[sl.id]]}` : "", removed: false};
+  record(() => save({...m, removed: true}), () => save({...m, removed: false}));
+  save(m);
+  sync(true);
+});
+(async () => {
+  const local = why => {
+    if (ready) return; ready = true; db = null; note = why || "";
+    try { JSON.parse(localStorage.getItem(KEY) || "[]").map(clean).forEach(m => marks.set("M" + m.n, m)); } catch {}
+    drawMarks();
+  };
+  drawMarks();
+  if (!window.claude?.use) return local();
+  const here = "Kept in this browser only: use Copy to hand them over.";
+  setTimeout(() => local(here), 10000);
+  const d = await window.claude.use("db").catch(() => null);
+  if (ready) return; if (!d) return local(here);
+  d.collection("markers").onSnapshot(s => {
+    if (!ready && s.metadata?.fromCache) return; // ids must continue from what is really stored
+    if (ready && !db) return; // already fell back to this browser
+    db = d; ready = true; marks.clear(); s.docs.map(x => clean(x.data())).forEach(m => marks.set("M" + m.n, m)); drawMarks();
+  }, () => local(here));
+})();
+
+
+// Cutting-down mode (optional "cutdown"): the script under the track, the parts that could go highlighted. A click drops a
+// part (and plays across the gap); playback then skips its time, so the piece plays as the shorter cut. Choices are kept
+// like the markers: the page's "cuts" collection when it has one, else this browser, with Copy.
+const CUT = CFG.cutdown, gone = new Set(), CKEY = "track-board-cuts:" + CFG.title;
+let cutDb = null;
+const cutParts = CUT ? CUT.script.filter(p => p.cut) : [];
+function skipTo(t) { // the end of the dropped stretch t sits in (dropped parts that touch merge)
+  let e = null;
+  for (let moved = true; moved;) { moved = false; for (const p of cutParts) if (gone.has(p.cut) && t >= p.a - 1e-3 && t < p.b - 1e-3) { t = e = p.b; moved = true; } }
+  return e;
+}
+const keptLen = () => DUR - cutParts.filter(p => gone.has(p.cut)).reduce((s, p) => s + (p.b - p.a), 0);
+function drawCuts() {
+  if (!CUT) return;
+  const box = $("cutdown"); box.hidden = false; box.replaceChildren();
+  const h = el("h2", null, "Cutting down");
+  h.append(el("span", "sum", ` · ${DUR.toFixed(1)} s → ${keptLen().toFixed(1)} s` + (gone.size ? ` without ${[...gone].sort().join(", ")}` : "")));
+  box.append(h, el("p", "hint", CUT.hint || "Click a highlighted part to drop it: the video skips it and plays as the shorter cut. Click again to bring it back."));
+  const sc = el("p", "script");
+  CUT.script.forEach(p => {
+    const s = el("button", "part" + (p.cut ? " cut" : "")); s.type = "button"; s.dataset.a = p.a; s.dataset.b = p.b;
+    if (p.cut) { s.setAttribute("aria-pressed", gone.has(p.cut) ? "true" : "false"); s.title = CUT.cuts.find(c => c.id === p.cut)?.why || ""; s.append(el("span", "cid", p.cut)); }
+    s.append(p.text);
+    s.addEventListener("click", () => { if (p.cut) toggleCut(p.cut); else { main.currentTime = p.a; sync(true); } });
+    sc.append(s, " ");
+  });
+  box.append(sc);
+  const ul = el("ul", "why"); CUT.cuts.forEach(c => ul.append(el("li", null, `${c.id} · ${c.why || ""}`))); box.append(ul);
+  if (gone.size) {
+    const c = el("button", "copy", "Copy"); c.type = "button"; box.append(c);
+    c.addEventListener("click", () => navigator.clipboard.writeText([...gone].sort().map(id => `${id} dropped: ${CUT.script.filter(p => p.cut === id).map(p => p.text).join(" … ")}`).join("\n")).then(() => { c.textContent = "Copied"; }, () => { c.textContent = "Couldn't copy"; }));
+  }
+  track.querySelectorAll(".cutzone").forEach(z => z.remove());
+  cutParts.filter(p => gone.has(p.cut)).forEach(p => { const z = el("div", "cutzone"); z.style.left = pct(p.a); z.style.width = pct(p.b - p.a); track.append(z); });
+}
+function setCut(id, off, replay) {
+  off ? gone.add(id) : gone.delete(id); drawCuts();
+  if (cutDb) cutDb.doc("cuts/" + id).set({removed: off}).catch(() => {}); else { try { localStorage.setItem(CKEY, JSON.stringify([...gone])); } catch {} }
+  if (replay) playFrom(Math.max(0, Math.min(...cutParts.filter(p => p.cut === id).map(p => p.a)) - LEAD));
+}
+function toggleCut(id) { const off = !gone.has(id); record(() => setCut(id, !off, true), () => setCut(id, off, true)); setCut(id, off, true); }
+if (CUT) (async () => {
+  try { JSON.parse(localStorage.getItem(CKEY) || "[]").forEach(id => gone.add(id)); } catch {}
+  drawCuts();
+  if (!window.claude?.use) return;
+  const d = await window.claude.use("db").catch(() => null);
+  if (!d) return;
+  d.collection("cuts").onSnapshot(s => {
+    if (!cutDb && s.metadata?.fromCache) return;
+    cutDb = d; gone.clear(); s.docs.forEach(x => { if (x.data()?.removed) gone.add(x.id); }); drawCuts();
+  }, () => {});
+})();
+
+function shownKey(t) {
+  const sl = CFG.slots.find(s => t >= s.a && t < s.b);
+  return sl ? [sl, sl.options[pick[sl.id]].video] : [null, BASE];
+}
+// An alternate is needed while it shows and for the 1.5 s before, so it is already running when its slot starts.
+const needed = (k, t) => CFG.slots.some(s => t < s.b && t > s.a - 1.5 && s.options[pick[s.id]].video === k);
+// Never correct a playing video with seeks: each one stalls it, which causes more drift. The video whose sound plays runs
+// untouched and the other follows it with small speed changes. Seeks are for a pause, a start, or being over half a second off.
+// Sound takes a moment to start. So an alternate with sound starts together with the base, or CUE seconds ahead when the
+// base is already running; a silent one is cued CUE ahead and starts when the base gets there.
+// Sound is handed over with an inaudible volume (HUSH), not mute or volume 0: turning those off freezes a playing video.
+// iOS puts the volume back to 1 a moment later, so there it does mute.
+const CUE = 0.25, HUSH = 0.001, probe = el("video");
+let HASVOL = false; probe.volume = 0; setTimeout(() => { HASVOL = probe.volume === 0; }, 100);
+let vol = main.volume, hushed = false; // the volume the viewer set, and whether the base is handed over
+let from = 0; // where the base last started
+let clock = 0; // the base's time, never stepping back while it plays: on iOS a mute does that, and the slot would flicker
+function sync(force) {
+  const t = main.currentTime;
+  if (force || main.paused || main.seeking || t > clock || t < clock - 0.5) clock = t;
+  const [sl, key] = shownKey(clock), quiet = main.dataset.userMuted === "1";
+  let rate = 1;
+  for (const [k, {v, start, audio}] of Object.entries(V)) {
+    if (k === BASE) continue;
+    const local = t - start, shown = k === key, need = needed(k, clock), inside = local >= 0 && (!v.duration || local < v.duration);
+    const sound = shown && audio && !quiet, cue = local + (shown || (audio && main.paused) ? 0 : CUE);
+    v.style.opacity = shown ? 1 : 0; v.muted = HASVOL ? !audio || quiet : !sound; if (HASVOL) v.volume = sound ? vol : HUSH;
+    if (!need || !inside) { if (!v.paused) v.pause(); if (need && local < 0 && v.currentTime > 0 && !v.seeking) v.currentTime = 0; continue; }
+    const d = v.currentTime - local;
+    if (main.paused || main.seeking) { if (!v.paused) v.pause(); if (force === "cue" || (force && Math.abs(v.currentTime - cue) > 0.004)) v.currentTime = cue; continue; }
+    if (v.seeking) continue;
+    if (v.paused) {
+      if (d < -0.3 || d > 0.5) v.currentTime = cue;
+      else if (!v.ended && (audio ? d < CUE + 0.05 : d < 0.02 && Math.abs(t - from) > 0.05)) v.play().catch(() => {}); // a clip that ends a hair early holds its last frame
+      continue;
+    }
+    const nudge = Math.abs(d) < 0.012 ? 0 : Math.max(-0.15, Math.min(0.15, d * 2));
+    if (Math.abs(d) > 0.5) v.currentTime = local;
+    else if (shown && audio) { rate = 1 + nudge; if (v.playbackRate !== 1) v.playbackRate = 1; } // the hidden base follows
+    else v.playbackRate = 1 - nudge;
+  }
+  if (main.playbackRate !== rate) main.playbackRate = rate;
+  const hush = key !== BASE && V[key].audio;
+  if (!HASVOL) main.muted = hush || quiet; else if (hush !== hushed) { hushed = hush; main.volume = hush ? HUSH : vol; }
+  badge.style.opacity = sl ? 1 : 0; if (sl) badge.textContent = `${sl.id} · ${LETTERS[pick[sl.id]]}`;
+  for (const [id, d] of dots) d.hidden = Math.abs(marks.get(id).t - t) > 0.5;
+  head.style.left = `calc(${pct(t)} - 1px)`; tc.textContent = `${t.toFixed(2)} s · frame ${frameOf(t)}`;
+  if (CUT) document.querySelectorAll("#cutdown .part").forEach(p => p.classList.toggle("now", t >= +p.dataset.a && t < +p.dataset.b));
+}
+(function loop(){
+  if (CUT && !main.paused) { const e = skipTo(main.currentTime); if (e != null) main.currentTime = Math.min(DUR - 0.5 / FPS, e + 0.001); }
+  sync(false); requestAnimationFrame(loop);
+})();
+main.addEventListener("volumechange", () => {
+  if (HASVOL) { main.dataset.userMuted = main.muted ? "1" : "0"; if (!hushed) vol = main.volume; else if (main.volume !== HUSH) { vol = main.volume; main.volume = HUSH; } }
+  else if (!Object.values(V).some(x => x.audio && x.v.style.opacity === "1")) main.dataset.userMuted = main.muted ? "1" : "0";
+});
+main.addEventListener("seeked", () => sync(true));
+main.addEventListener("pause", () => { Object.values(V).forEach(x => x.v !== main && x.v.pause()); play.textContent = "Play"; });
+main.addEventListener("play", () => { from = main.currentTime; sync(true); play.textContent = "Pause"; });
+play.addEventListener("click", () => main.paused ? playFrom(main.ended ? 0 : main.currentTime) : main.pause());
+// Scrub: press anywhere on the track and drag; the playhead follows frame by frame and never snaps to a segment.
+let scrub = null;
+const scrubTo = e => { const r = lane.getBoundingClientRect(); seekFrame(frameOf(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * DUR)); };
+track.addEventListener("pointerdown", e => {
+  if (e.button || e.target.closest(".opt, .pin, a")) return;
+  scrub = {id: e.pointerId, resume: !main.paused}; main.pause();
+  track.setPointerCapture(e.pointerId); track.classList.add("scrub"); scrubTo(e); e.preventDefault();
+});
+track.addEventListener("pointermove", e => { if (scrub && e.pointerId === scrub.id) scrubTo(e); });
+const endScrub = e => { if (!scrub || e.pointerId !== scrub.id) return; track.classList.remove("scrub"); if (scrub.resume) playFrom(main.currentTime); scrub = null; };
+track.addEventListener("pointerup", endScrub); track.addEventListener("pointercancel", endScrub);
+// Frame stepping: Left/Right one frame, Shift+Left/Right one second.
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault(); main.pause();
+  seekFrame(frameOf(main.currentTime) + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? Math.round(FPS) : 1));
+});
+</script>
